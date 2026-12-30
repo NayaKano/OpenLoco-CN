@@ -240,7 +240,7 @@ namespace OpenLoco::StringManager
         }
         auto* ptr = buffer;
         std::size_t i = 0;
-        while (*ptr != '\0' && i < size)
+        while (i < size && *ptr != '\0')
         {
             i++;
             const auto ch = *ptr++;
@@ -289,12 +289,13 @@ namespace OpenLoco::StringManager
 
     char* locoStrcpyS(char* dest, std::size_t destSize, const char* src, std::size_t srcSize)
     {
-        if (src == nullptr)
+        if (src == nullptr || destSize == 0)
         {
             return dest;
         }
 
-        auto size = locoStrlenS(src, std::min(destSize, srcSize + 1));
+        // The terminator needs its own byte. Do not split the final control sequence.
+        auto size = locoStrlenS(src, std::min(destSize - 1, srcSize));
 
         std::copy(src, src + size, dest);
         dest[size] = '\0';
