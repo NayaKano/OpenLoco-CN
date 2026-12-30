@@ -276,6 +276,24 @@ namespace OpenLoco::Localisation
             : 1;
     }
 
+    // A scenario title is game text, never a filesystem path.
+    std::string toFileStem(std::string_view text)
+    {
+        auto result = toUtf8(text);
+        for (auto& ch : result)
+        {
+            if (static_cast<unsigned char>(ch) < 32 || std::string_view("<>:\"/\\|?*;,").find(ch) != std::string_view::npos)
+            {
+                ch = '_';
+            }
+        }
+        while (!result.empty() && (result.back() == '.' || result.back() == ' '))
+        {
+            result.pop_back();
+        }
+        return result.empty() ? "OpenLoco" : result;
+    }
+
     std::string toUtf8(std::string_view text)
     {
         std::string result;

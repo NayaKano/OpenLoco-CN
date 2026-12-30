@@ -115,13 +115,13 @@ namespace OpenLoco::Ui::Windows::Error
             // How many linebreaks?
             {
                 uint16_t breakLineCount = 0;
-                std::tie(strWidth, breakLineCount) = Gfx::TextRenderer::wrapString(Gfx::Font::medium_bold, &_errorText[0], strWidth + kPadding);
+                std::tie(strWidth, breakLineCount) = Gfx::TextRenderer::wrapString(Gfx::Font::medium_bold, _errorText, strWidth + kPadding);
                 _linebreakCount = breakLineCount;
             }
 
             // Calculate window dimensions
             uint16_t width = strWidth + 2 * kPadding;
-            uint16_t height = (_linebreakCount + 1) * 10 + 2 * kPadding;
+            uint16_t height = (_linebreakCount + 1) * Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold) + 2 * kPadding;
 
             // Add extra spacing for competitor image
             if (_errorCompetitorId != CompanyId::null)

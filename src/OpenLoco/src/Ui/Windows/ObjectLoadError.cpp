@@ -22,7 +22,10 @@ namespace OpenLoco::Ui::Windows::ObjectLoadError
 {
     static constexpr Ui::Size kWindowSize = { 360, 238 };
 
-    static constexpr uint8_t kRowHeight = 12; // CJK: 15
+    static uint8_t rowHeight()
+    {
+        return Config::get().language == "zh-CN" ? 15 : 12;
+    }
 
     static std::vector<ObjectHeader> _loadErrorObjectsList;
 
@@ -192,9 +195,9 @@ namespace OpenLoco::Ui::Windows::ObjectLoadError
         auto checksumPos = Point(window.widgets[widx::checksumHeader].left - 4, y);
         for (uint16_t i = 0; i < window.rowCount; i++)
         {
-            if (y + kRowHeight < rt.y)
+            if (y + rowHeight() < rt.y)
             {
-                y += kRowHeight;
+                y += rowHeight();
                 continue;
             }
             else if (y > rt.y + rt.height)
@@ -207,7 +210,7 @@ namespace OpenLoco::Ui::Windows::ObjectLoadError
             // Draw hover rectangle
             if (i == window.rowHover)
             {
-                drawingCtx.drawRect(0, y, 800, kRowHeight, enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
+                drawingCtx.drawRect(0, y, 800, rowHeight(), enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
                 textColourId = StringIds::wcolour2_stringid;
             }
 
@@ -241,13 +244,13 @@ namespace OpenLoco::Ui::Windows::ObjectLoadError
             typePos.y = y;
             tr.drawStringLeftWrapped(typePos, typeWidth, window.getColour(WindowColour::secondary), textColourId, args);
 
-            y += kRowHeight;
+            y += rowHeight();
         }
     }
 
     static void getScrollSize(Ui::Window& window, [[maybe_unused]] uint32_t scrollIndex, [[maybe_unused]] int32_t& scrollWidth, int32_t& scrollHeight)
     {
-        scrollHeight = kRowHeight * window.rowCount;
+        scrollHeight = rowHeight() * window.rowCount;
     }
 
     static void onMouseUp(Ui::Window& window, [[maybe_unused]] WidgetIndex_t widgetIndex, const WidgetId id)
@@ -262,7 +265,7 @@ namespace OpenLoco::Ui::Windows::ObjectLoadError
 
     static void onScrollMouseOver(Ui::Window& window, [[maybe_unused]] int16_t x, int16_t y, [[maybe_unused]] uint8_t scroll_index)
     {
-        uint16_t currentTrack = y / kRowHeight;
+        uint16_t currentTrack = y / rowHeight();
         if (currentTrack > window.rowCount || currentTrack == window.rowHover)
         {
             return;

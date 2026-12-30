@@ -1,3 +1,4 @@
+#include "Config.h"
 #include "Objects/ObjectIndex.h"
 #include "Environment.h"
 #include "Game.h"
@@ -54,7 +55,11 @@ namespace OpenLoco::ObjectManager
     static int32_t _objectIndexSelectionRefCount = 0;    // 0x0050D148
     static ObjectIndexSelection _objectIndexSelection{}; // 0x0050D144 & 0x0112C1C5
 
-    static constexpr uint8_t kCurrentIndexVersion = 5;
+    static uint32_t currentIndexVersion()
+    {
+        // Object names are cached in plugin.dat and must follow locale switches.
+        return Config::get().language == "zh-CN" ? 0x434E0006U : 6U;
+    }
     static constexpr uint32_t kMaxStringLength = 1024;
 
     struct ObjectFolderState
@@ -476,7 +481,7 @@ namespace OpenLoco::ObjectManager
 
         // Create new index by iterating all DAT files and processing
         IndexHeader header{};
-        header.version = kCurrentIndexVersion;
+        header.version = currentIndexVersion();
         const auto vanillaObjectPath = Environment::getPathNoWarning(Environment::PathId::vanillaObjects);
         addObjectsInFolder(vanillaObjectPath, false, currentState.vanillaInstall.numObjects);
         const auto objectPath = Environment::getPathNoWarning(Environment::PathId::objects);
@@ -516,7 +521,7 @@ namespace OpenLoco::ObjectManager
         try
         {
             auto header = deserialiseHeader(stream);
-            if (header.version != kCurrentIndexVersion || header.state != currentState)
+            if (header.version != currentIndexVersion() || header.state != currentState)
             {
                 return false;
             }

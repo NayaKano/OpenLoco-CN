@@ -16,6 +16,7 @@ namespace OpenLoco::Localisation
     size_t encodeCharacter(char* output, utf32_t codepoint);
     size_t characterLength(std::string_view text);
     std::string toUtf8(std::string_view text);
+    std::string toFileStem(std::string_view text);
     char32_t decodeCharacter(uint8_t prefix, const void* payload);
 
     namespace LocoChar

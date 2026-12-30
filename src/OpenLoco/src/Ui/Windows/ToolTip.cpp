@@ -138,8 +138,10 @@ namespace OpenLoco::Ui::Windows::ToolTip
         auto [wrappedWidth, breakCount] = Gfx::TextRenderer::wrapString(font, _text, strWidth + 1);
         _lineBreakCount = breakCount;
 
-        int width = wrappedWidth + 3;
-        int height = (_lineBreakCount + 1) * 10 + 4;
+        // Dynamic CJK glyphs can visually extend a little beyond their advance width,
+        // so tooltips need slightly more horizontal padding than the original Latin-only UI.
+        int width = wrappedWidth + 8;
+        int height = (_lineBreakCount + 1) * Gfx::TextRenderer::getLineHeight(font) + 4;
         int x, y;
 
         int maxY = Ui::height() - height;

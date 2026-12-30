@@ -99,7 +99,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
         static constexpr Ui::Size kMaxDimensions = { 759, 900 };
         static constexpr Ui::Size kMinDimensions = { 192, 100 };
 
-        static constexpr uint8_t kRowHeight = 10;
+
 
         enum widx
         {
@@ -233,7 +233,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
         // 0x00458172
         static void onScrollMouseDown(Ui::Window& self, [[maybe_unused]] int16_t x, int16_t y, [[maybe_unused]] uint8_t scroll_index)
         {
-            uint16_t currentRow = y / kRowHeight;
+            uint16_t currentRow = y / Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
             if (currentRow >= self.rowCount)
             {
                 return;
@@ -253,7 +253,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
         {
             self.flags &= ~(WindowFlags::notScrollView);
 
-            uint16_t currentRow = y / kRowHeight;
+            uint16_t currentRow = y / Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
             int16_t currentIndustry = -1;
 
             if (currentRow < self.rowCount)
@@ -420,7 +420,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
         // 0x00458108
         static void getScrollSize(Window& self, [[maybe_unused]] uint32_t scrollIndex, [[maybe_unused]] int32_t& scrollWidth, int32_t& scrollHeight)
         {
-            scrollHeight = kRowHeight * self.rowCount;
+            scrollHeight = Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold) * self.rowCount;
         }
 
         // 0x00457D2A
@@ -438,9 +438,9 @@ namespace OpenLoco::Ui::Windows::IndustryList
                 auto industryId = IndustryId(self.rowInfo[i]);
 
                 // Skip items outside of view, or irrelevant to the current filter.
-                if (yPos + kRowHeight < rt.y || yPos >= yPos + kRowHeight + rt.height || industryId == IndustryId::null)
+                if (yPos + Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold) < rt.y || yPos >= yPos + Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold) + rt.height || industryId == IndustryId::null)
                 {
-                    yPos += kRowHeight;
+                    yPos += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
                     continue;
                 }
 
@@ -449,7 +449,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
                 // Highlight selection.
                 if (industryId == IndustryId(self.rowHover))
                 {
-                    drawingCtx.drawRect(0, yPos, self.width, kRowHeight, enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
+                    drawingCtx.drawRect(0, yPos, self.width, Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold), enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
                     text_colour_id = StringIds::wcolour2_stringid;
                 }
 
@@ -504,7 +504,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
                     }
                 }
 
-                yPos += kRowHeight;
+                yPos += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
             }
         }
 
@@ -516,7 +516,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
                 return fallback;
             }
 
-            uint16_t currentIndex = yPos / kRowHeight;
+            uint16_t currentIndex = yPos / Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
             if (currentIndex < self.rowCount && self.rowInfo[currentIndex] != -1)
             {
                 return CursorId::handPointer;

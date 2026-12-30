@@ -7,6 +7,7 @@
 #include "Types.hpp"
 #include <OpenLoco/Engine/Ui/Rect.hpp>
 #include <cstdint>
+#include <span>
 
 namespace OpenLoco::Gfx
 {
@@ -48,8 +49,8 @@ namespace OpenLoco::Gfx
         uint16_t getStringWidthNewLined(const char* buffer) const;
         static uint16_t getStringWidthNewLined(Font font, const char* buffer);
 
-        std::pair<uint16_t, uint16_t> wrapString(char* buffer, uint16_t stringWidth) const;
-        static std::pair<uint16_t, uint16_t> wrapString(Font font, char* buffer, uint16_t stringWidth);
+        std::pair<uint16_t, uint16_t> wrapString(std::span<char> buffer, uint16_t stringWidth) const;
+        static std::pair<uint16_t, uint16_t> wrapString(Font font, std::span<char> buffer, uint16_t stringWidth);
 
         static uint16_t getLineHeight(Font font);
         static uint16_t getSmallerLineHeight(Font font);

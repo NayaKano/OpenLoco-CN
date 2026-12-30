@@ -1,3 +1,4 @@
+#include "Localisation/Conversion.h"
 #include "Localisation/Formatting.h"
 #include "Config.h"
 #include "Date.h"
@@ -112,10 +113,24 @@ namespace OpenLoco::StringManager
         fmt::format_to(std::back_inserter(buffer), ".{:02}", value % 100);
     }
 
+    static void formatChineseMonth(int32_t year, MonthId month, StringBuffer& buffer)
+    {
+        static const auto yearLabel = Localisation::convertUnicodeToLoco("年");
+        formatInt32Ungrouped(year, buffer);
+        buffer.append(yearLabel.c_str());
+        formatString(buffer, monthToString(month).second);
+    }
+
     // 0x00495D09
     static void formatDateDMYFull(uint32_t totalDays, StringBuffer& buffer)
     {
         auto date = calcDate(totalDays);
+        if (Config::get().language == "zh-CN")
+        {
+            formatChineseMonth(date.year, date.month, buffer);
+            formatString(buffer, kDayToString.find(date.day)->second);
+            return;
+        }
 
         StringId dayString = kDayToString.find(date.day)->second;
         formatString(buffer, dayString);
@@ -134,6 +149,11 @@ namespace OpenLoco::StringManager
     static void formatDateMYFull(uint32_t totalDays, StringBuffer& buffer)
     {
         auto date = calcDate(totalDays);
+        if (Config::get().language == "zh-CN")
+        {
+            formatChineseMonth(date.year, date.month, buffer);
+            return;
+        }
 
         StringId monthString = monthToString(date.month).second;
         formatString(buffer, monthString);
@@ -147,6 +167,11 @@ namespace OpenLoco::StringManager
     static void formatDateMYAbbrev(uint32_t totalDays, StringBuffer& buffer)
     {
         auto date = calcDate(totalDays);
+        if (Config::get().language == "zh-CN")
+        {
+            formatChineseMonth(date.year, date.month, buffer);
+            return;
+        }
 
         StringId monthString = monthToString(date.month).second;
         formatString(buffer, monthString);
@@ -160,12 +185,31 @@ namespace OpenLoco::StringManager
     static void formatRawDateMYAbbrev(uint32_t totalDays, StringBuffer& buffer)
     {
         auto month = static_cast<MonthId>(totalDays % 12);
+        if (Config::get().language == "zh-CN")
+        {
+            formatChineseMonth(totalDays / 12, month, buffer);
+            return;
+        }
         StringId monthString = monthToString(month).first;
         formatString(buffer, monthString);
 
         buffer.append(' ');
 
         formatInt32Ungrouped(totalDays / 12, buffer);
+    }
+
+    static void formatClockTimeHM(uint16_t totalMinutes, StringBuffer& buffer)
+    {
+        const auto hours = totalMinutes / 60;
+        const auto minutes = totalMinutes % 60;
+        fmt::format_to(std::back_inserter(buffer), "{:02}:{:02}", hours, minutes);
+    }
+
+    static void formatClockTimeMS(uint16_t totalSeconds, StringBuffer& buffer)
+    {
+        const auto minutes = totalSeconds / 60;
+        const auto seconds = totalSeconds % 60;
+        fmt::format_to(std::back_inserter(buffer), "{:02}:{:02}", minutes, seconds);
     }
 
     static void formatStringPart(StringBuffer& buffer, const char* sourceStr);
@@ -487,10 +531,18 @@ namespace OpenLoco::StringManager
                         break;
 
                     case ControlCodes::timeMS:
-                        throw Exception::RuntimeError("Unimplemented format string: 15");
+                    {
+                        const auto totalSeconds = args.pop<uint16_t>();
+                        formatClockTimeMS(totalSeconds, buffer);
+                        break;
+                    }
 
                     case ControlCodes::timeHM:
-                        throw Exception::RuntimeError("Unimplemented format string: 16");
+                    {
+                        const auto totalMinutes = args.pop<uint16_t>();
+                        formatClockTimeHM(totalMinutes, buffer);
+                        break;
+                    }
 
                     case ControlCodes::distance:
                     {

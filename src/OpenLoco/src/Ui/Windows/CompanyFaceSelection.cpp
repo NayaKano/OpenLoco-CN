@@ -35,7 +35,7 @@ namespace OpenLoco::Ui::Windows::CompanyFaceSelection
     static WindowType _callingWindowType;
 
     static constexpr Ui::Size kWindowSize = { 400, 272 };
-    static constexpr int16_t kRowHeight = 10;
+
 
     enum widx
     {
@@ -154,7 +154,7 @@ namespace OpenLoco::Ui::Windows::CompanyFaceSelection
     // 0x4352BB
     static void getScrollSize([[maybe_unused]] Window& self, [[maybe_unused]] const uint32_t scrollIndex, [[maybe_unused]] int32_t& scrollWidth, int32_t& scrollHeight)
     {
-        scrollHeight = static_cast<int32_t>(_competitorList.size()) * kRowHeight;
+        scrollHeight = static_cast<int32_t>(_competitorList.size()) * Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
     }
 
     static bool isInUseCompetitor(const uint32_t objIndex)
@@ -164,7 +164,7 @@ namespace OpenLoco::Ui::Windows::CompanyFaceSelection
 
     static ObjectManager::ObjIndexPair getObjectFromSelection(const int16_t y)
     {
-        const int16_t rowIndex = y / kRowHeight;
+        const int16_t rowIndex = y / Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
 
         if (rowIndex < 0 || static_cast<uint16_t>(rowIndex) >= _competitorList.size())
         {
@@ -315,10 +315,10 @@ namespace OpenLoco::Ui::Windows::CompanyFaceSelection
         auto index = 0;
         for (const auto& object : _competitorList)
         {
-            const int16_t y = index * kRowHeight;
+            const int16_t y = index * Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
             uint8_t inlineColour = ControlCodes::Colour::black;
 
-            if (y + kRowHeight < rt.y)
+            if (y + Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold) < rt.y)
             {
                 index++;
                 continue;

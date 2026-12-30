@@ -10,6 +10,7 @@
 #include "Input.h"
 #include "Intro.h"
 #include "Localisation/FormatArguments.hpp"
+#include "Localisation/Formatting.h"
 #include "Localisation/StringIds.h"
 #include "Message.h"
 #include "MessageManager.h"
@@ -248,8 +249,7 @@ namespace OpenLoco::Ui::Windows::MessageWindow
                 char* buffer = message->messageString;
                 auto str = StringManager::getBufferString(StringIds::buffer_2039);
 
-                const size_t bufferLength = 512;
-                strncpy(str, buffer, bufferLength);
+                StringManager::locoStrcpyS(str, 511, buffer, 511);
 
                 auto stringId = StringIds::black_stringid;
 

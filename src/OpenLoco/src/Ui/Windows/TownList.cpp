@@ -110,7 +110,7 @@ namespace OpenLoco::Ui::Windows::TownList
         static constexpr Ui::Size kMaxDimensions = { 600, 900 };
         static constexpr Ui::Size kMinDimensions = { 192, 100 };
 
-        static constexpr uint8_t kRowHeight = 10;
+
 
         enum widx
         {
@@ -207,9 +207,9 @@ namespace OpenLoco::Ui::Windows::TownList
                 const auto townId = TownId(self.rowInfo[i]);
 
                 // Skip items outside of view, or irrelevant to the current filter.
-                if (yPos + kRowHeight < rt.y || yPos >= yPos + kRowHeight + rt.height || townId == TownId::null)
+                if (yPos + Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold) < rt.y || yPos >= yPos + Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold) + rt.height || townId == TownId::null)
                 {
-                    yPos += kRowHeight;
+                    yPos += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
                     continue;
                 }
 
@@ -218,7 +218,7 @@ namespace OpenLoco::Ui::Windows::TownList
                 // Highlight selection.
                 if (townId == TownId(self.rowHover))
                 {
-                    drawingCtx.drawRect(0, yPos, self.width, kRowHeight, enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
+                    drawingCtx.drawRect(0, yPos, self.width, Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold), enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
                     text_colour_id = StringIds::wcolour2_stringid;
                 }
 
@@ -263,7 +263,7 @@ namespace OpenLoco::Ui::Windows::TownList
                     auto point = Point(350, yPos);
                     tr.drawStringLeftClipped(point, 68, Colour::black, text_colour_id, args);
                 }
-                yPos += kRowHeight;
+                yPos += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
             }
         }
 
@@ -315,7 +315,7 @@ namespace OpenLoco::Ui::Windows::TownList
         // 0x0049A56D
         static void onScrollMouseDown(Ui::Window& self, [[maybe_unused]] int16_t x, int16_t y, [[maybe_unused]] uint8_t scroll_index)
         {
-            uint16_t currentRow = y / kRowHeight;
+            uint16_t currentRow = y / Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
             if (currentRow >= self.rowCount)
             {
                 return;
@@ -335,7 +335,7 @@ namespace OpenLoco::Ui::Windows::TownList
         {
             self.flags &= ~(WindowFlags::notScrollView);
 
-            uint16_t currentRow = y / kRowHeight;
+            uint16_t currentRow = y / Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
             int16_t currentTown = -1;
 
             if (currentRow < self.rowCount)
@@ -450,7 +450,7 @@ namespace OpenLoco::Ui::Windows::TownList
         // 0x0049A4FA
         static void getScrollSize(Ui::Window& self, [[maybe_unused]] uint32_t scrollIndex, [[maybe_unused]] int32_t& scrollWidth, int32_t& scrollHeight)
         {
-            scrollHeight = kRowHeight * self.rowCount;
+            scrollHeight = Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold) * self.rowCount;
         }
 
         // 0x00491841
@@ -469,7 +469,7 @@ namespace OpenLoco::Ui::Windows::TownList
                 return fallback;
             }
 
-            uint16_t currentIndex = yPos / kRowHeight;
+            uint16_t currentIndex = yPos / Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
             if (currentIndex < self.rowCount && self.rowInfo[currentIndex] != -1)
             {
                 return CursorId::handPointer;

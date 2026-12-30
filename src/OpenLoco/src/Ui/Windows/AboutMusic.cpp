@@ -1,3 +1,4 @@
+#include "Config.h"
 #include "Graphics/Colour.h"
 #include "Graphics/Gfx.h"
 #include "Graphics/ImageIds.h"
@@ -18,7 +19,10 @@
 namespace OpenLoco::Ui::Windows::AboutMusic
 {
     static constexpr Ui::Size kWindowSize = { 500, 312 };
-    static constexpr uint8_t kRowHeight = 10; // CJK: 12
+    static uint8_t rowHeight()
+    {
+        return Config::get().language == "zh-CN" ? 12 : 10;
+    }
 
     constexpr uint16_t numSongs = 31;
 
@@ -75,7 +79,7 @@ namespace OpenLoco::Ui::Windows::AboutMusic
     // 0x0043BFBB
     static void getScrollSize(Ui::Window&, uint32_t, [[maybe_unused]] int32_t& scrollWidth, int32_t& scrollHeight)
     {
-        scrollHeight = numSongs * (kRowHeight * 3 + 4);
+        scrollHeight = numSongs * (rowHeight() * 3 + 4);
     }
 
     // 0x0043BFC0
@@ -136,9 +140,9 @@ namespace OpenLoco::Ui::Windows::AboutMusic
 
         for (const auto& songStrings : stringsToDraw)
         {
-            if (point.y + (kRowHeight * 3 + 4) < rt.y)
+            if (point.y + (rowHeight() * 3 + 4) < rt.y)
             {
-                point.y += kRowHeight * 3 + 4;
+                point.y += rowHeight() * 3 + 4;
                 continue;
             }
             else if (point.y > rt.y + rt.height)
@@ -148,15 +152,15 @@ namespace OpenLoco::Ui::Windows::AboutMusic
 
             // Song name
             tr.drawStringCentred(point, Colour::black, songStrings.first);
-            point.y += kRowHeight;
+            point.y += rowHeight();
 
             // Credit line
             tr.drawStringCentred(point, Colour::black, songStrings.second);
-            point.y += kRowHeight;
+            point.y += rowHeight();
 
             // Show CS' copyright after every two lines.
             tr.drawStringCentred(point, Colour::black, StringIds::music_copyright);
-            point.y += kRowHeight + 4;
+            point.y += rowHeight() + 4;
         }
     }
 

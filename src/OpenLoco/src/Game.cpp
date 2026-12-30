@@ -1,3 +1,5 @@
+#include "Localisation/Formatting.h"
+#include "Localisation/Conversion.h"
 #include "Game.h"
 #include "Audio/Audio.h"
 #include "Config.h"
@@ -74,6 +76,11 @@ namespace OpenLoco::Game
     [[nodiscard]] std::optional<std::string> saveSaveGameOpen()
     {
         auto path = _activeSavePath;
+        if (path.empty())
+        {
+            const auto name = Localisation::toFileStem(getGameState().scenarioName);
+            path = (Environment::getPath(Environment::PathId::save) / fs::u8path(name + S5::extensionSV5)).u8string();
+        }
 
         return openBrowsePrompt(path, StringIds::title_prompt_save_game, browse_type::save, S5::filterSV5);
     }
@@ -81,7 +88,7 @@ namespace OpenLoco::Game
     // 0x004418DB
     [[nodiscard]] std::optional<std::string> saveScenarioOpen()
     {
-        auto path = Environment::getPath(Environment::PathId::scenarios) / Scenario::getOptions().scenarioName;
+        auto path = Environment::getPath(Environment::PathId::scenarios) / fs::u8path(Localisation::toFileStem(Scenario::getOptions().scenarioName));
         auto savePath = path.u8string() + S5::extensionSC5;
 
         return openBrowsePrompt(savePath, StringIds::title_prompt_save_scenario, browse_type::save, S5::filterSC5);
@@ -97,7 +104,7 @@ namespace OpenLoco::Game
             Scenario::drawScenarioMiniMapImage();
         }
 
-        auto path = Environment::getPath(Environment::PathId::landscape) / Scenario::getOptions().scenarioName;
+        auto path = Environment::getPath(Environment::PathId::landscape) / fs::u8path(Localisation::toFileStem(Scenario::getOptions().scenarioName));
         auto savePath = path.u8string() + S5::extensionSC5;
 
         return openBrowsePrompt(savePath, StringIds::title_prompt_save_landscape, browse_type::save, S5::filterSC5);
@@ -324,7 +331,7 @@ namespace OpenLoco::Game
             return;
         }
 
-        fs::path path = fs::canonical(pathString);
+        fs::path path = fs::canonical(fs::u8path(pathString));
 
         if (!fs::is_regular_file(path))
         {
@@ -338,8 +345,8 @@ namespace OpenLoco::Game
         // push name of file
         {
             char* buffer_2039 = StringManager::getBufferString(StringIds::buffer_2039);
-            auto name = path.stem().make_preferred().u8string();
-            strncpy(&buffer_2039[0], name.c_str(), 512);
+            auto name = Localisation::convertUnicodeToLoco(path.stem().make_preferred().u8string());
+            StringManager::locoStrcpyS(buffer_2039, 512, name.c_str(), name.size());
             args.push(StringIds::buffer_2039);
         }
 

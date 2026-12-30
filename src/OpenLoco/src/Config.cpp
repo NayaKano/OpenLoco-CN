@@ -49,6 +49,7 @@ namespace OpenLoco::Config
 
     static Config& fallbackToDefaultConfig()
     {
+        _config.display.windowResolution = { 0, 0 };
         readShortcutConfig(YAML::Node());
         resetPlaylistConfig();
         return _config;

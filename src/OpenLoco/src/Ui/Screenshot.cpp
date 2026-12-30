@@ -1,3 +1,4 @@
+#include "Localisation/Conversion.h"
 #include "Ui/Screenshot.h"
 #include "Entities/EntityManager.h"
 #include "Environment.h"
@@ -158,14 +159,15 @@ namespace OpenLoco::Ui
             scenarioName = StringManager::getString(StringIds::screenshot_filename_template);
         }
 
-        std::string fileName = std::string(scenarioName) + ".png";
+        scenarioName = Localisation::toFileStem(scenarioName);
+        std::string fileName = scenarioName + ".png";
         fs::path path;
         int16_t suffix;
         for (suffix = 1; suffix < std::numeric_limits<int16_t>().max(); suffix++)
         {
-            if (!fs::exists(screenshotsFolderPath / fileName))
+            if (!fs::exists(screenshotsFolderPath / fs::u8path(fileName)))
             {
-                path = screenshotsFolderPath / fileName;
+                path = screenshotsFolderPath / fs::u8path(fileName);
                 break;
             }
 
@@ -178,9 +180,18 @@ namespace OpenLoco::Ui
         }
 
         std::fstream outputStream(path.c_str(), std::ios::out | std::ios::binary);
+        if (!outputStream)
+        {
+            throw Exception::RuntimeError("Unable to open screenshot file");
+        }
         saveRenderTargetToPng(rt, outputStream);
+        outputStream.close();
+        if (!outputStream)
+        {
+            throw Exception::RuntimeError("Unable to write screenshot file");
+        }
 
-        return fileName;
+        return Localisation::convertUnicodeToLoco(fileName);
     }
 
     static std::string saveScreenshot()

@@ -216,7 +216,7 @@ namespace OpenLoco::Ui
 
         const auto pos = getCenteredPositionOnDisplay(cfg.index, width, height);
 
-        SDL_SetStringProperty(props, SDL_PROP_WINDOW_CREATE_TITLE_STRING, "OpenLoco");
+        SDL_SetStringProperty(props, SDL_PROP_WINDOW_CREATE_TITLE_STRING, "OpenLoco-CN");
         SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_X_NUMBER, pos.x);
         SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_Y_NUMBER, pos.y);
         SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, width);
@@ -234,6 +234,16 @@ namespace OpenLoco::Ui
         if (!SDL_Init(SDL_INIT_VIDEO))
         {
             throw Exception::RuntimeError("Unable to initialise SDL2 video subsystem.");
+        }
+
+        // Choose a readable first-run scale while retaining at least 800x600 logical pixels.
+        if (!cfg.windowResolution.isPositive())
+        {
+            auto& config = Config::get();
+            const auto size = getSaneWindowedResolution(cfg.index, cfg.windowResolution);
+            config.display.windowResolution = size;
+            config.scaleFactor = size.width >= 1600 && size.height >= 1200 ? 2.0f
+                : size.width >= 1200 && size.height >= 900 ? 1.5f : 1.0f;
         }
 
         // Create the window

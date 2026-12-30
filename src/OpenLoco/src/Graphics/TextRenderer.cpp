@@ -1,3 +1,4 @@
+#include "Config.h"
 #include "Localisation/Conversion.h"
 #include <cstring>
 #include "Graphics/TextRenderer.h"
@@ -21,23 +22,23 @@ namespace OpenLoco::Gfx
     {
 
         static uint16_t getStringWidth(Font font, const char* str);
-        static std::pair<uint16_t, uint16_t> wrapString(Font font, char* buffer, uint16_t stringWidth);
-        static uint16_t wrapStringTicker(Font font, char* buffer, uint16_t stringWidth, uint16_t numCharacters);
+        static std::pair<uint16_t, uint16_t> wrapString(Font font, std::span<char> buffer, uint16_t stringWidth);
+        static uint16_t wrapStringTicker(Font font, std::span<char> buffer, uint16_t stringWidth, uint16_t numCharacters);
         static int16_t clipString(Font font, int16_t width, char* string);
 
         static uint16_t getLineHeight(Font font)
         {
             if (font == Font::medium_normal || font == Font::medium_bold)
             {
-                return 10;
+                return Config::get().language == "zh-CN" ? 13 : 10;
             }
             else if (font == Font::small)
             {
-                return 6;
+                return Config::get().language == "zh-CN" ? 11 : 6;
             }
             else if (font == Font::large)
             {
-                return 18;
+                return Config::get().language == "zh-CN" ? 21 : 18;
             }
             return 0;
         }
@@ -1350,266 +1351,168 @@ namespace OpenLoco::Gfx
             }
         }
 
-        // 0x00495301
-        // Note: Returned break count is -1. TODO: Refactor out this -1.
-        // @return maxWidth @<cx> (numLinesToDisplayAllChars-1) @<di>
-        static std::pair<uint16_t, uint16_t> wrapString(Font font, char* buffer, uint16_t stringWidth)
+        static size_t tokenSize(uint8_t code)
         {
-            // std::vector<const char*> wrap; TODO: refactor to return pointers to line starts
-            uint16_t wrapCount = 0;
-            uint16_t maxWidth = 0;
-
-            for (auto* ptr = buffer; *ptr != '\0';)
+            if (code >= ControlCodes::oneArgBegin && code < ControlCodes::oneArgEnd)
             {
-                auto* startLine = ptr;
-                uint16_t lineWidth = 0;
-                auto lastWordLineWith = lineWidth;
-                auto* wordStart = ptr;
-                for (; *ptr != '\0' && lineWidth < stringWidth; ++ptr)
-                {
-                    const auto chr = static_cast<uint8_t>(*ptr);
-                    if (chr >= ControlCodes::noArgBegin && chr < ControlCodes::noArgEnd)
-                    {
-                        bool forceEndl = false;
-                        switch (chr)
-                        {
-                            case ControlCodes::newline:
-                            {
-                                *ptr = '\0';
-                                forceEndl = true;
-                                ++ptr; // Skip over '\0' when forcing a new line
-                                wrapCount++;
-                                // wrap.push_back(startLine); TODO: refactor to return pointers to line starts
-                                maxWidth = std::max(maxWidth, lineWidth);
-                                break;
-                            }
-                            case ControlCodes::Font::small:
-                                font = Font::small;
-                                break;
-                            case ControlCodes::Font::large:
-                                font = Font::large;
-                                break;
-                            case ControlCodes::Font::bold:
-                                font = Font::medium_bold;
-                                break;
-                            case ControlCodes::Font::regular:
-                                font = Font::medium_normal;
-                                break;
-                        }
-                        if (forceEndl)
-                        {
-                            break;
-                        }
-                    }
-                    else if (chr >= ControlCodes::oneArgBegin && chr < ControlCodes::oneArgEnd)
-                    {
-                        switch (chr)
-                        {
-                            case ControlCodes::moveX:
-                                lineWidth = static_cast<uint8_t>(ptr[1]);
-                                break;
-                        }
-                        ptr += 1;
-                    }
-                    else if (chr >= ControlCodes::twoArgBegin && chr < ControlCodes::twoArgEnd)
-                    {
-                        if (chr >= ControlCodes::unicodeBegin && chr < ControlCodes::unicodeEnd)
-                        {
-                            lineWidth += Gfx::getCharacterWidth(font, Localisation::decodeCharacter(chr, ptr + 1));
-                        }
-                        ptr += 2;
-                    }
-                    else if (chr >= ControlCodes::fourArgBegin && chr < ControlCodes::fourArgEnd)
-                    {
-                        switch (chr)
-                        {
-                            case ControlCodes::inlineSpriteStr:
-                            {
-                                uint32_t image{};
-                                std::memcpy(&image, ptr + 1, sizeof(image));
-                                ImageId imageId{ image & 0x7FFFF };
-                                auto* el = getG1Element(imageId.getIndex());
-                                if (el != nullptr)
-                                {
-                                    lineWidth += el->width;
-                                }
-                                break;
-                            }
-                        }
-                        ptr += 4;
-                    }
-                    else
-                    {
-                        if (*ptr == ' ')
-                        {
-                            wordStart = ptr;
-                            lastWordLineWith = lineWidth;
-                        }
-                        lineWidth += Gfx::getCharacterWidth(font, static_cast<uint8_t>(*ptr));
-                    }
-                }
-                if (lineWidth >= stringWidth || *ptr == '\0')
-                {
-                    if (startLine == wordStart || (*ptr == '\0' && lineWidth < stringWidth))
-                    {
-                        // wrap.push_back(startLine); TODO: refactor to return pointers to line starts
-                        maxWidth = std::max(maxWidth, lineWidth);
-                        if (startLine == wordStart && *ptr != '\0')
-                        {
-                            // Shuffle the string forward by one to make space for line ending
-                            const auto len = StringManager::locoStrlen(ptr) + 1; // +1 for null termination
-                            std::copy_backward(ptr, ptr + len, ptr + len + 1);
-                            // Insert line ending
-                            *ptr++ = '\0';
-                        }
-                    }
-                    else
-                    {
-                        // wrap.push_back(startLine); TODO: refactor to return pointers to line starts
-                        maxWidth = std::max(maxWidth, lastWordLineWith);
-                        // Insert line ending instead of space character
-                        *wordStart = '\0';
-                        ptr = wordStart + 1;
-                    }
-                    wrapCount++;
-                }
+                return 2;
             }
-
-            return std::make_pair(maxWidth, std::max(static_cast<uint16_t>(wrapCount) - 1, 0));
+            if (code >= ControlCodes::twoArgBegin && code < ControlCodes::twoArgEnd)
+            {
+                return 3;
+            }
+            if (code >= ControlCodes::fourArgBegin && code < ControlCodes::fourArgEnd)
+            {
+                return 5;
+            }
+            return 1;
         }
 
-        // 0x0049544E
-        // Vanilla would also return maxWidth @<cx> (breakCount-1) @<di>
-        // @return numLinesToDisplayAllChars @<ax>
-        static uint16_t wrapStringTicker(Font font, char* buffer, uint16_t stringWidth, uint16_t numCharacters)
+        // One pass for regular text and news. Never insert a line break inside
+        // a control sequence or move the trailing NUL past the supplied span.
+        static std::pair<uint16_t, uint16_t> wrapString(Font font, std::span<char> buffer, uint16_t stringWidth)
         {
-            // std::vector<const char*> wrap; TODO: refactor to return pointers to line starts
-            uint16_t numLinesToDisplayAllChars = 1;
-
-            int16_t charNum = numCharacters;
-            for (auto* ptr = buffer; *ptr != '\0';)
+            if (buffer.empty())
             {
-                auto* startLine = ptr;
+                return {};
+            }
+            const auto size = StringManager::locoStrlenS(buffer.data(), buffer.size() - 1);
+            const std::string source(buffer.data(), size);
+            size_t output = 0;
+            uint16_t widest = 0;
+            uint16_t breaks = 0;
+            size_t start = 0;
+            while (start < size)
+            {
+                size_t pos = start;
+                size_t cut = start;
+                size_t next = start;
                 uint16_t lineWidth = 0;
-                auto lastWordCharNum = charNum;
-                auto* wordStart = ptr;
-                for (; *ptr != '\0' && lineWidth < stringWidth; ++ptr)
+                uint16_t breakWidth = 0;
+                auto breakFont = font;
+                bool previousWide = false;
+                while (pos < size)
                 {
+                    const auto* ptr = source.data() + pos;
                     const auto chr = static_cast<uint8_t>(*ptr);
-                    if (chr >= ControlCodes::noArgBegin && chr < ControlCodes::noArgEnd)
+                    const auto len = tokenSize(chr);
+                    if (chr == ControlCodes::newline)
                     {
-                        bool forceEndl = false;
-                        switch (chr)
+                        cut = pos;
+                        next = pos + 1;
+                        breakWidth = lineWidth;
+                        breakFont = font;
+                        break;
+                    }
+                    const bool wide = chr >= ControlCodes::unicodeBegin && chr < ControlCodes::unicodeEnd;
+                    const auto glyph = wide ? Localisation::decodeCharacter(chr, ptr + 1) : static_cast<char32_t>(chr);
+                    if (lineWidth && (chr == ' ' || wide || previousWide)
+                        && std::u32string_view(U"，。；：？！、）】》”").find(glyph) == std::u32string_view::npos)
+                    {
+                        cut = pos;
+                        next = pos + (chr == ' ');
+                        breakWidth = lineWidth;
+                        breakFont = font;
+                    }
+
+                    uint16_t newWidth = lineWidth;
+                    switch (chr)
+                    {
+                        case ControlCodes::Font::small:
+                            font = Font::small;
+                            break;
+                        case ControlCodes::Font::large:
+                            font = Font::large;
+                            break;
+                        case ControlCodes::Font::bold:
+                            font = Font::medium_bold;
+                            break;
+                        case ControlCodes::Font::regular:
+                            font = Font::medium_normal;
+                            break;
+                        case ControlCodes::moveX:
+                        case ControlCodes::newlineXY:
+                            newWidth = static_cast<uint8_t>(ptr[1]);
+                            break;
+                        case ControlCodes::inlineSpriteStr:
                         {
-                            case ControlCodes::newline:
+                            uint32_t image{};
+                            std::memcpy(&image, ptr + 1, sizeof(image));
+                            if (const auto* element = getG1Element(image & 0x7FFFF))
                             {
-                                *ptr = '\0';
-                                forceEndl = true;
-                                ++ptr; // Skip over '\0' when forcing a new line
-                                // wrap.push_back(startLine); TODO: refactor to return pointers to line starts
-                                if (charNum > 0)
-                                {
-                                    numLinesToDisplayAllChars++;
-                                }
-                                break;
+                                newWidth += element->width;
                             }
-                            case ControlCodes::Font::small:
-                                font = Font::small;
-                                break;
-                            case ControlCodes::Font::large:
-                                font = Font::large;
-                                break;
-                            case ControlCodes::Font::bold:
-                                font = Font::medium_bold;
-                                break;
-                            case ControlCodes::Font::regular:
-                                font = Font::medium_normal;
-                                break;
-                        }
-                        if (forceEndl)
-                        {
                             break;
                         }
-                    }
-                    else if (chr >= ControlCodes::oneArgBegin && chr < ControlCodes::oneArgEnd)
-                    {
-                        switch (*ptr)
-                        {
-                            case ControlCodes::moveX:
-                                lineWidth = static_cast<uint8_t>(ptr[1]);
-                                break;
-                        }
-                        ptr += 1;
-                    }
-                    else if (chr >= ControlCodes::twoArgBegin && chr < ControlCodes::twoArgEnd)
-                    {
-                        if (chr >= ControlCodes::unicodeBegin && chr < ControlCodes::unicodeEnd)
-                        {
-                            lineWidth += Gfx::getCharacterWidth(font, Localisation::decodeCharacter(chr, ptr + 1));
-                        }
-                        ptr += 2;
-                    }
-                    else if (chr >= ControlCodes::fourArgBegin && chr < ControlCodes::fourArgEnd)
-                    {
-                        switch (chr)
-                        {
-                            case ControlCodes::inlineSpriteStr:
+                        default:
+                            if (wide || chr >= 32)
                             {
-                                uint32_t image{};
-                                std::memcpy(&image, ptr + 1, sizeof(image));
-                                ImageId imageId{ image & 0x7FFFF };
-                                auto* el = getG1Element(imageId.getIndex());
-                                if (el != nullptr)
-                                {
-                                    lineWidth += el->width;
-                                }
-                                break;
+                                newWidth += getCharacterWidth(font, glyph);
                             }
-                        }
-                        ptr += 4;
+                            break;
                     }
-                    else
-                    {
-                        if (*ptr == ' ')
-                        {
-                            wordStart = ptr;
-                            lastWordCharNum = charNum;
-                        }
 
-                        charNum--;
-                        lineWidth += Gfx::getCharacterWidth(font, static_cast<uint8_t>(*ptr));
+                    if (lineWidth && newWidth > stringWidth)
+                    {
+                        if (next == start)
+                        {
+                            cut = next = pos;
+                            breakWidth = lineWidth;
+                            breakFont = font;
+                        }
+                        break;
                     }
+                    lineWidth = newWidth;
+                    previousWide = wide;
+                    pos += len;
                 }
-                if (lineWidth >= stringWidth || *ptr == '\0')
+
+                if (pos == size)
                 {
-                    if (startLine == wordStart || (*ptr == '\0' && lineWidth < stringWidth))
-                    {
-                        // wrap.push_back(startLine); TODO: refactor to return pointers to line starts
-                        if (startLine == wordStart && *ptr != '\0')
-                        {
-                            // Shuffle the string forward by one to make space for line ending
-                            const auto len = StringManager::locoStrlen(ptr) + 1; // +1 for null termination
-                            std::copy_backward(ptr, ptr + len, ptr + len + 1);
-                            // Insert line ending
-                            *ptr++ = '\0';
-                        }
-                    }
-                    else
-                    {
-                        // wrap.push_back(startLine); TODO: refactor to return pointers to line starts
-                        charNum = lastWordCharNum;
-                        if (charNum > 0)
-                        {
-                            numLinesToDisplayAllChars++;
-                        }
-                        // Insert line ending instead of space character
-                        *wordStart = '\0';
-                        ptr = wordStart + 1;
-                    }
+                    cut = next = size;
+                    breakWidth = lineWidth;
+                    breakFont = font;
                 }
+                const auto remaining = buffer.size() - 1 - output;
+                const auto count = StringManager::locoStrlenS(source.data() + start, std::min(remaining, cut - start));
+                std::memcpy(buffer.data() + output, source.data() + start, count);
+                output += count;
+                buffer[output] = '\0';
+                widest = std::max(widest, breakWidth);
+                if (next >= size || count < cut - start || output + 1 >= buffer.size())
+                {
+                    break;
+                }
+                ++output;
+                ++breaks;
+                start = next;
+                font = breakFont;
             }
+            buffer[output] = '\0';
+            return { widest, breaks };
+        }
 
-            return numLinesToDisplayAllChars;
+        static uint16_t wrapStringTicker(Font font, std::span<char> buffer, uint16_t stringWidth, uint16_t numCharacters)
+        {
+            const auto breaks = wrapString(font, buffer, stringWidth).second;
+            auto* ptr = buffer.data();
+            for (uint16_t line = 1; line <= breaks; ++line)
+            {
+                while (*ptr != '\0')
+                {
+                    const auto code = static_cast<uint8_t>(*ptr);
+                    if (code >= 32 || (code >= ControlCodes::unicodeBegin && code < ControlCodes::unicodeEnd))
+                    {
+                        if (numCharacters == 0 || --numCharacters == 0)
+                        {
+                            return line;
+                        }
+                    }
+                    ptr += tokenSize(code);
+                }
+                ++ptr;
+            }
+            return breaks + 1;
         }
 
         // 0x004957C4
@@ -1629,71 +1532,21 @@ namespace OpenLoco::Gfx
             }
 
             // Append each character 1 by 1 with an ellipsis on the end until width is exceeded
-            std::string bestString;
+            const auto capacity = StringManager::locoStrlen(string);
+            std::string bestString = capacity >= 3 && getStringWidth(font, "...") <= width ? "..." : "";
             std::string curString;
 
             for (const auto* chr = string; *chr != '\0'; ++chr)
             {
-                curString.push_back(*chr);
-                switch (static_cast<uint8_t>(*chr))
-                {
-                    case ControlCodes::moveX:
-                        curString.push_back(*++chr);
-                        break;
-
-                    case ControlCodes::adjustPalette:
-                    case 3:
-                    case 4:
-                        curString.push_back(*++chr);
-                        break;
-
-                    case ControlCodes::newline:
-                    case ControlCodes::newlineSmaller:
-                    case ControlCodes::Font::small:
-                    case ControlCodes::Font::large:
-                    case ControlCodes::Font::bold:
-                    case ControlCodes::Font::regular:
-                    case ControlCodes::Font::outline:
-                    case ControlCodes::Font::outlineOff:
-                    case ControlCodes::windowColour1:
-                    case ControlCodes::windowColour2:
-                    case ControlCodes::windowColour3:
-                    case ControlCodes::windowColour4:
-                        break;
-
-                    case ControlCodes::inlineSpriteStr:
-                        curString.push_back(*++chr);
-                        curString.push_back(*++chr);
-                        curString.push_back(*++chr);
-                        curString.push_back(*++chr);
-                        break;
-
-                    case ControlCodes::newlineXY:
-                        curString.push_back(*++chr);
-                        curString.push_back(*++chr);
-                        break;
-
-                    default:
-                        if (static_cast<uint8_t>(*chr) <= 0x16)
-                        {
-                            curString.push_back(*++chr);
-                            curString.push_back(*++chr);
-                        }
-                        else if (static_cast<uint8_t>(*chr) < 32)
-                        {
-                            curString.push_back(*++chr);
-                            curString.push_back(*++chr);
-                            curString.push_back(*++chr);
-                            curString.push_back(*++chr);
-                        }
-                        break;
-                }
+                const auto len = tokenSize(static_cast<uint8_t>(*chr));
+                curString.append(chr, len);
+                chr += len - 1;
 
                 auto ellipseString = curString;
                 ellipseString.append("...");
 
                 auto ellipsedWidth = getStringWidth(font, ellipseString.c_str());
-                if (ellipsedWidth < width)
+                if (ellipsedWidth <= width && ellipseString.size() <= capacity)
                 {
                     // Keep best string with ellipse
                     bestString = ellipseString;
@@ -2191,12 +2044,12 @@ namespace OpenLoco::Gfx
         return Impl::getStringWidthNewLined(font, buffer);
     }
 
-    std::pair<uint16_t, uint16_t> TextRenderer::wrapString(char* buffer, uint16_t stringWidth) const
+    std::pair<uint16_t, uint16_t> TextRenderer::wrapString(std::span<char> buffer, uint16_t stringWidth) const
     {
         return Impl::wrapString(_currentFontSpriteBase, buffer, stringWidth);
     }
 
-    std::pair<uint16_t, uint16_t> TextRenderer::wrapString(Font font, char* buffer, uint16_t stringWidth)
+    std::pair<uint16_t, uint16_t> TextRenderer::wrapString(Font font, std::span<char> buffer, uint16_t stringWidth)
     {
         return Impl::wrapString(font, buffer, stringWidth);
     }
