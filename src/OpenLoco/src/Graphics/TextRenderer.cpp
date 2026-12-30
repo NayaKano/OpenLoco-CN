@@ -1,3 +1,4 @@
+#include <cstring>
 #include "Graphics/TextRenderer.h"
 #include "Graphics/DrawingContext.h"
 #include "Graphics/Gfx.h"
@@ -1357,7 +1358,8 @@ namespace OpenLoco::Gfx
                         {
                             case ControlCodes::inlineSpriteStr:
                             {
-                                uint32_t image = *reinterpret_cast<const uint32_t*>(ptr);
+                                uint32_t image{};
+                                std::memcpy(&image, ptr + 1, sizeof(image));
                                 ImageId imageId{ image & 0x7FFFF };
                                 auto* el = getG1Element(imageId.getIndex());
                                 if (el != nullptr)
@@ -1482,7 +1484,8 @@ namespace OpenLoco::Gfx
                         {
                             case ControlCodes::inlineSpriteStr:
                             {
-                                uint32_t image = *reinterpret_cast<const uint32_t*>(ptr);
+                                uint32_t image{};
+                                std::memcpy(&image, ptr + 1, sizeof(image));
                                 ImageId imageId{ image & 0x7FFFF };
                                 auto* el = getG1Element(imageId.getIndex());
                                 if (el != nullptr)
@@ -1772,7 +1775,8 @@ namespace OpenLoco::Gfx
                     {
                         case ControlCodes::inlineSpriteStr:
                         {
-                            uint32_t image = *reinterpret_cast<const uint32_t*>(ptr);
+                            uint32_t image{};
+                            std::memcpy(&image, ptr + 1, sizeof(image));
                             ImageId imageId{ image & 0x7FFFF };
                             auto* el = getG1Element(imageId.getIndex());
                             if (el != nullptr)
