@@ -49,11 +49,18 @@ namespace OpenLoco::Platform
 
     fs::path getUserDirectory()
     {
+        // A separate profile keeps saves and settings from other builds intact.
+        wchar_t profile[32768]{};
+        const auto size = GetEnvironmentVariableW(L"OPENLOCO_CN_USER_DIR", profile, 32768);
+        if (size > 0 && size < 32768 && fs::path(profile).is_absolute())
+        {
+            return fs::path(profile);
+        }
         auto result = fs::path{};
         wchar_t path[MAX_PATH];
         if (SUCCEEDED(SHGetFolderPathW(nullptr, CSIDL_APPDATA | CSIDL_FLAG_CREATE, nullptr, 0, path)))
         {
-            result = fs::path(path) / "OpenLoco";
+            result = fs::path(path) / "OpenLoco-CN";
         }
         return result;
     }

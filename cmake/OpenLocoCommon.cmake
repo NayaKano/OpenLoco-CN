@@ -22,6 +22,9 @@ set(COMMON_COMPILE_OPTIONS_MSVC
     /Zc:char8_t-             # Enable char8_t<->char conversion :(
     /Zc:__cplusplus          # Enable correct reporting for __cplusplus
     /utf-8
+    /experimental:deterministic
+    /pathmap:"${CMAKE_SOURCE_DIR}"=.
+    /pathmap:"${CMAKE_BINARY_DIR}"=build
 )
 
 # GNU/CLANG
@@ -69,6 +72,7 @@ target_compile_options(OpenLocoCommonInterface INTERFACE
 set(COMMON_LINK_OPTIONS_MSVC
     $<$<CONFIG:Release>:/DEBUG>             # Generate debug symbols even in release
     $<$<CONFIG:Debug>:/INCREMENTAL>         # Incremental linking required for hot reload
+    /PDBALTPATH:%_PDB%
     /SAFESEH:NO                             # No safeseh linking required for hot reload and also crashes loading when enabled
     $<$<CONFIG:Release>:/OPT:ICF>           # COMDAT folding
     $<$<CONFIG:Release>:/OPT:REF>           # Eliminate unreferenced code/data
