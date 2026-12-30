@@ -232,6 +232,7 @@ namespace OpenLoco::Input
                         if ((e.key.mod & SDL_KMOD_LALT) || (e.key.mod & SDL_KMOD_RALT))
                         {
                             Ui::toggleFullscreenDesktop();
+                            break;
                         }
                     }
 #endif
@@ -246,7 +247,7 @@ namespace OpenLoco::Input
                         }
                         break;
                     }
-                    handleKeyInput(keycode);
+                    handleKeyInput(keycode, e.key.mod);
                     break;
                 }
                 case SDL_EVENT_KEY_UP:

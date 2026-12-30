@@ -35,6 +35,7 @@ namespace OpenLoco::Input
     {
         uint32_t keyCode;
         uint32_t charCode;
+        KeyModifier modifiers;
     };
 
     static void normalKey();
@@ -188,7 +189,7 @@ namespace OpenLoco::Input
     }
 
     // 0x00406FBA
-    static void enqueueInput(uint32_t keycode, uint32_t character)
+    static void enqueueInput(uint32_t keycode, uint32_t character, KeyModifier modifiers)
     {
         uint32_t writeIndex = _keyQueueWriteIndex;
         auto nextWriteIndex = static_cast<uint32_t>((writeIndex + 1) % std::size(_keyQueue));
@@ -196,28 +197,36 @@ namespace OpenLoco::Input
         {
             return;
         }
-        _keyQueue[writeIndex] = { keycode, character };
+        _keyQueue[writeIndex] = { keycode, character, modifiers };
         _keyQueueWriteIndex = nextWriteIndex;
     }
 
     // 0x00406FBA
-    void enqueueKey(uint32_t keycode)
+    void handleKeyInput(uint32_t keycode, uint16_t modifiers)
     {
-        enqueueInput(keycode, 0);
-    }
+        // The key and the release of its modifiers can arrive in the same frame.
+        KeyModifier pressed = KeyModifier::none;
+        if (modifiers & SDL_KMOD_SHIFT)
+            pressed |= KeyModifier::shift;
+        if (modifiers & SDL_KMOD_LCTRL)
+            pressed |= KeyModifier::leftControl;
+        if (modifiers & SDL_KMOD_RCTRL)
+            pressed |= KeyModifier::rightControl;
+        if (modifiers & SDL_KMOD_LALT)
+            pressed |= KeyModifier::leftAlt;
+        if (modifiers & SDL_KMOD_RALT)
+            pressed |= KeyModifier::rightAlt;
 
-    void handleKeyInput(uint32_t keycode)
-    {
         switch (keycode)
         {
             case SDLK_RETURN:
             case SDLK_BACKSPACE:
             case SDLK_ESCAPE:
             case SDLK_DELETE:
-                enqueueInput(keycode, keycode);
+                enqueueInput(keycode, keycode, pressed);
                 break;
             default:
-                enqueueKey(keycode);
+                enqueueInput(keycode, 0, pressed);
                 break;
         }
     }
@@ -236,7 +245,7 @@ namespace OpenLoco::Input
         {
             if (codepoint >= 32 && codepoint != SDLK_DELETE)
             {
-                enqueueInput(SDLK_UNKNOWN, codepoint);
+                enqueueInput(SDLK_UNKNOWN, codepoint, KeyModifier::none);
             }
         }
     }
@@ -369,7 +378,11 @@ namespace OpenLoco::Input
                 }
             }
 
-            if (WindowManager::callKeyUpEventBackToFront(nextKey->charCode, nextKey->keyCode))
+            const auto heldModifiers = _keyModifier;
+            _keyModifier = nextKey->modifiers | (heldModifiers & KeyModifier::cheat);
+            const bool handled = WindowManager::callKeyUpEventBackToFront(nextKey->charCode, nextKey->keyCode);
+            _keyModifier = heldModifiers;
+            if (handled)
             {
                 continue;
             }
@@ -379,7 +392,7 @@ namespace OpenLoco::Input
                 continue;
             }
 
-            if (tryShortcut(Shortcut::screenshot, nextKey->keyCode, _keyModifier))
+            if (tryShortcut(Shortcut::screenshot, nextKey->keyCode, nextKey->modifiers))
             {
                 continue;
             }
@@ -390,7 +403,7 @@ namespace OpenLoco::Input
                 continue;
             }
 
-            if (tryShortcut(Shortcut::openDebugWindow, nextKey->keyCode, _keyModifier))
+            if (tryShortcut(Shortcut::openDebugWindow, nextKey->keyCode, nextKey->modifiers))
             {
                 continue;
             }
@@ -409,7 +422,7 @@ namespace OpenLoco::Input
             {
                 for (const auto& shortcut : ShortcutManager::getList())
                 {
-                    if (tryShortcut(shortcut.id, nextKey->keyCode, _keyModifier))
+                    if (tryShortcut(shortcut.id, nextKey->keyCode, nextKey->modifiers))
                     {
                         break;
                     }
@@ -417,17 +430,17 @@ namespace OpenLoco::Input
                 continue;
             }
 
-            if (tryShortcut(Shortcut::sendMessage, nextKey->keyCode, _keyModifier))
+            if (tryShortcut(Shortcut::sendMessage, nextKey->keyCode, nextKey->modifiers))
             {
                 continue;
             }
 
-            if (tryShortcut(Shortcut::screenshot, nextKey->keyCode, _keyModifier))
+            if (tryShortcut(Shortcut::screenshot, nextKey->keyCode, nextKey->modifiers))
             {
                 continue;
             }
 
-            if (tryShortcut(Shortcut::showOptionsWindow, nextKey->keyCode, _keyModifier))
+            if (tryShortcut(Shortcut::showOptionsWindow, nextKey->keyCode, nextKey->modifiers))
             {
                 continue;
             }
