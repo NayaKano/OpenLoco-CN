@@ -1,3 +1,4 @@
+#include "Localisation/Formatting.h"
 #include "Localisation/StringManager.h"
 #include "GameCommands/GameCommands.h"
 #include "GameState.h"
@@ -83,8 +84,7 @@ namespace OpenLoco::StringManager
         }
 
         char* userStr = rawUserStrings()[bestSlot];
-        strncpy(userStr, str, kUserStringSize);
-        userStr[kUserStringSize - 1] = '\0';
+        locoStrcpyS(userStr, kUserStringSize, str, kUserStringSize);
         return bestSlot + kUserStringsStart;
     }
 

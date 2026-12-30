@@ -920,7 +920,7 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
     static void processFileForLoadSave(Window& self)
     {
         // Create full path to target file.
-        fs::path path = _currentDirectory / inputSession.buffer;
+        fs::path path = _currentDirectory / fs::u8path(Localisation::toUtf8(inputSession.buffer));
 
         // Append extension to filename.
         path += getExtensionFromFileType(_fileType);

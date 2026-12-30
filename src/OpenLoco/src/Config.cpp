@@ -1,3 +1,4 @@
+#include "Localisation/Conversion.h"
 #include "Config.h"
 #include "ConfigConvert.hpp"
 #include "Environment.h"
@@ -142,7 +143,7 @@ namespace OpenLoco::Config
         _config.lastLandscapePath = config["last_landscape_path"].as<std::string>("");
 
         // Regional
-        _config.language = config["language"].as<std::string>("en-GB");
+        _config.language = config["language"].as<std::string>("zh-CN");
         _config.measurementFormat = config["measurementFormat"].as<MeasurementFormat>(MeasurementFormat::imperial);
         _config.preferredCurrency = config["preferredCurrency"].as<ObjectHeader>(kDefaultPreferredCurrency);
         _config.usePreferredCurrencyForNewGames = config["usePreferredCurrencyForNewGames"].as<bool>(false);
@@ -214,13 +215,13 @@ namespace OpenLoco::Config
         _config.keepCargoModifyPickup = config["keepCargoModifyPickup"].as<bool>(false);
 
         // Preferred owner
-        _config.preferredOwnerName = config["preferredOwnerName"].as<std::string>("");
+        _config.preferredOwnerName = Localisation::convertUnicodeToLoco(config["preferredOwnerName"].as<std::string>(""));
         _config.usePreferredOwnerName = config["usePreferredOwnerName"].as<bool>(false);
         _config.preferredOwnerFace = config["preferredOwnerFace"].as<ObjectHeader>(kEmptyObjectHeader);
         _config.usePreferredOwnerFace = config["usePreferredOwnerFace"].as<bool>(false);
 
         // Preferred comapny
-        _config.preferredCompanyName = config["preferredCompanyName"].as<std::string>("");
+        _config.preferredCompanyName = Localisation::convertUnicodeToLoco(config["preferredCompanyName"].as<std::string>(""));
         _config.usePreferredCompanyName = config["usePreferredCompanyName"].as<bool>(false);
 
         // Misc settings
@@ -355,13 +356,13 @@ namespace OpenLoco::Config
         node["keepCargoModifyPickup"] = _config.keepCargoModifyPickup;
 
         // Preferred owner
-        node["preferredOwnerName"] = _config.preferredOwnerName;
+        node["preferredOwnerName"] = Localisation::toUtf8(_config.preferredOwnerName);
         node["usePreferredOwnerName"] = _config.usePreferredOwnerName;
         node["preferredOwnerFace"] = _config.preferredOwnerFace;
         node["usePreferredOwnerFace"] = _config.usePreferredOwnerFace;
 
         // Preferred company
-        node["preferredCompanyName"] = _config.preferredCompanyName;
+        node["preferredCompanyName"] = Localisation::toUtf8(_config.preferredCompanyName);
         node["usePreferredCompanyName"] = _config.usePreferredCompanyName;
 
         // Shortcuts

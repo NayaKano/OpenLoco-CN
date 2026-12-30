@@ -1,3 +1,4 @@
+#include "Localisation/Conversion.h"
 #include <cstring>
 #include "Graphics/TextRenderer.h"
 #include "Graphics/DrawingContext.h"
@@ -204,6 +205,22 @@ namespace OpenLoco::Gfx
                         }
 
                         pos.x += getG1Element(imageId.getIndex())->width;
+                        break;
+                    }
+
+                    case ControlCodes::unicodeBegin + 0:
+                    case ControlCodes::unicodeBegin + 1:
+                    case ControlCodes::unicodeBegin + 2:
+                    case ControlCodes::unicodeBegin + 3:
+                    {
+                        const auto codepoint = Localisation::decodeCharacter(chr, str);
+                        str += 2;
+                        if (!offscreen)
+                        {
+                            const auto chrImage = getImageForCharacter(drawState.font, codepoint);
+                            ctx.drawImagePaletteSet(pos, chrImage.withPrimary(Colour::black), PaletteMap::View{ drawState.textColours }, {});
+                            pos.x += Gfx::getCharacterWidth(drawState.font, codepoint);
+                        }
                         break;
                     }
 
@@ -930,6 +947,35 @@ namespace OpenLoco::Gfx
                         break;
                     }
 
+                    case ControlCodes::unicodeBegin + 0:
+                    case ControlCodes::unicodeBegin + 1:
+                    case ControlCodes::unicodeBegin + 2:
+                    case ControlCodes::unicodeBegin + 3:
+                    {
+                        const auto codepoint = Localisation::decodeCharacter(chr, str);
+                        str += 2;
+                        if (pos.x >= rt.x + rt.width)
+                        {
+                            offscreen = true;
+                        }
+                        if (!offscreen)
+                        {
+                            if (pos.x + 26 < rt.x)
+                            {
+                                pos.x += Gfx::getCharacterWidth(drawState.font, codepoint);
+                                yOffsets++;
+                            }
+                            else
+                            {
+                                const auto chrImage = getImageForCharacter(drawState.font, codepoint);
+                                ctx.drawImagePaletteSet(pos + Ui::Point(0, *yOffsets), chrImage.withPrimary(Colour::black), PaletteMap::View{ drawState.textColours }, {});
+                                pos.x += Gfx::getCharacterWidth(drawState.font, codepoint);
+                                yOffsets++;
+                            }
+                        }
+                        break;
+                    }
+
                     case ControlCodes::Colour::black:
                         setTextColour(drawState, 0);
                         break;
@@ -1157,6 +1203,23 @@ namespace OpenLoco::Gfx
                         break;
                     }
 
+                    case ControlCodes::unicodeBegin + 0:
+                    case ControlCodes::unicodeBegin + 1:
+                    case ControlCodes::unicodeBegin + 2:
+                    case ControlCodes::unicodeBegin + 3:
+                    {
+                        const auto codepoint = Localisation::decodeCharacter(chr, str);
+                        str += 2;
+                        numChars--;
+                        if (!offscreen)
+                        {
+                            const auto chrImage = getImageForCharacter(drawState.font, codepoint);
+                            ctx.drawImagePaletteSet(pos, chrImage.withPrimary(Colour::black), PaletteMap::View{ drawState.textColours }, {});
+                            pos.x += Gfx::getCharacterWidth(drawState.font, codepoint);
+                        }
+                        break;
+                    }
+
                     case ControlCodes::Colour::black:
                         setTextColour(drawState, 0);
                         break;
@@ -1350,6 +1413,10 @@ namespace OpenLoco::Gfx
                     }
                     else if (chr >= ControlCodes::twoArgBegin && chr < ControlCodes::twoArgEnd)
                     {
+                        if (chr >= ControlCodes::unicodeBegin && chr < ControlCodes::unicodeEnd)
+                        {
+                            lineWidth += Gfx::getCharacterWidth(font, Localisation::decodeCharacter(chr, ptr + 1));
+                        }
                         ptr += 2;
                     }
                     else if (chr >= ControlCodes::fourArgBegin && chr < ControlCodes::fourArgEnd)
@@ -1476,6 +1543,10 @@ namespace OpenLoco::Gfx
                     }
                     else if (chr >= ControlCodes::twoArgBegin && chr < ControlCodes::twoArgEnd)
                     {
+                        if (chr >= ControlCodes::unicodeBegin && chr < ControlCodes::unicodeEnd)
+                        {
+                            lineWidth += Gfx::getCharacterWidth(font, Localisation::decodeCharacter(chr, ptr + 1));
+                        }
                         ptr += 2;
                     }
                     else if (chr >= ControlCodes::fourArgBegin && chr < ControlCodes::fourArgEnd)
@@ -1712,6 +1783,10 @@ namespace OpenLoco::Gfx
                     }
 
                     default:
+                        if (chr >= ControlCodes::unicodeBegin && chr < ControlCodes::unicodeEnd)
+                        {
+                            width += Gfx::getCharacterWidth(font, Localisation::decodeCharacter(chr, str));
+                        }
                         if (chr <= 0x16)
                         {
                             str += 2;
@@ -1767,6 +1842,10 @@ namespace OpenLoco::Gfx
                 }
                 else if (chr >= ControlCodes::twoArgBegin && chr < ControlCodes::twoArgEnd)
                 {
+                    if (chr >= ControlCodes::unicodeBegin && chr < ControlCodes::unicodeEnd)
+                    {
+                        lineWidth += Gfx::getCharacterWidth(font, Localisation::decodeCharacter(chr, ptr + 1));
+                    }
                     ptr += 2;
                 }
                 else if (chr >= ControlCodes::fourArgBegin && chr < ControlCodes::fourArgEnd)
@@ -1893,6 +1972,10 @@ namespace OpenLoco::Gfx
                     }
 
                     default:
+                        if (chr >= ControlCodes::unicodeBegin && chr < ControlCodes::unicodeEnd)
+                        {
+                            width += Gfx::getCharacterWidth(font, Localisation::decodeCharacter(chr, str));
+                        }
                         if (chr <= 0x16)
                         {
                             str += 2;

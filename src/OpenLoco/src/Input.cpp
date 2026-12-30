@@ -1,3 +1,4 @@
+#include <SDL3/SDL_clipboard.h>
 #include "Input.h"
 #include "Audio/Audio.h"
 #include "Config.h"
@@ -235,6 +236,16 @@ namespace OpenLoco::Input
                     }
 #endif
 
+                    if (keycode == SDLK_V && (e.key.mod & SDL_KMOD_CTRL) && hasFlag(Flags::widgetFocused))
+                    {
+                        if (!e.key.repeat)
+                        {
+                            auto* text = SDL_GetClipboardText();
+                            enqueueText(text);
+                            SDL_free(text);
+                        }
+                        break;
+                    }
                     handleKeyInput(keycode);
                     break;
                 }

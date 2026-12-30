@@ -70,7 +70,7 @@ namespace OpenLoco::Ui::Windows::EditKeyboardShortcut
 
     static void editShortcut([[maybe_unused]] const uint32_t charCode, const uint32_t keyCode, const KeyModifier keyModifier)
     {
-        if (keyCode == SDLK_UP)
+        if (keyCode == SDLK_UNKNOWN || keyCode == SDLK_UP)
         {
             return;
         }

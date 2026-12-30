@@ -1,3 +1,4 @@
+#include "Localisation/Conversion.h"
 #include "Ui/TextInput.h"
 #include "Graphics/TextRenderer.h"
 #include "Localisation/Formatting.h"
@@ -7,47 +8,47 @@
 
 namespace OpenLoco::Ui::TextInput
 {
-    // Common code from 0x0044685C, 0x004CE910
+    static size_t previousCharacter(std::string_view text, size_t cursor)
+    {
+        if (cursor >= 3 && Localisation::characterLength(text.substr(cursor - 3)) == 3)
+        {
+            return cursor - 3;
+        }
+        return cursor == 0 ? 0 : cursor - 1;
+    }
+
     bool InputSession::handleInput(uint32_t charCode, uint32_t keyCode)
     {
-        if ((charCode >= SDLK_SPACE && charCode < SDLK_DELETE) || (charCode >= 159 && charCode <= 255))
+        if (charCode >= SDLK_SPACE && charCode != SDLK_DELETE)
         {
-            if (inputLenLimit > 0 && buffer.length() >= inputLenLimit)
+            char bytes[3];
+            const auto count = Localisation::encodeCharacter(bytes, charCode);
+            if (inputLenLimit == 0 || buffer.size() + count <= inputLenLimit)
             {
-                // Limit reached but we need to consume this input.
-                return true;
+                buffer.insert(cursorPosition, bytes, count);
+                cursorPosition += count;
             }
-
-            if (cursorPosition == buffer.length())
+        }
+        else if (charCode == SDLK_BACKSPACE || keyCode == SDLK_LEFT)
+        {
+            const auto prev = previousCharacter(buffer, cursorPosition);
+            if (charCode == SDLK_BACKSPACE)
             {
-                buffer.append(1, (char)charCode);
+                buffer.erase(prev, cursorPosition - prev);
+            }
+            cursorPosition = prev;
+        }
+        else if (keyCode == SDLK_DELETE || keyCode == SDLK_RIGHT)
+        {
+            const auto n = Localisation::characterLength(std::string_view(buffer).substr(cursorPosition));
+            if (keyCode == SDLK_DELETE)
+            {
+                buffer.erase(cursorPosition, n);
             }
             else
             {
-                buffer.insert(cursorPosition, 1, (char)charCode);
+                cursorPosition += n;
             }
-            cursorPosition += 1;
-        }
-        else if (charCode == SDLK_BACKSPACE)
-        {
-            if (cursorPosition == 0)
-            {
-                // Cursor is at beginning. No change required, but consume input
-                return true;
-            }
-
-            buffer.erase(cursorPosition - 1, 1);
-            cursorPosition -= 1;
-        }
-        else if (keyCode == SDLK_DELETE)
-        {
-            if (cursorPosition == buffer.length())
-            {
-                // Cursor is at end. No change required, but consume input
-                return true;
-            }
-
-            buffer.erase(cursorPosition, 1);
         }
         else if (keyCode == SDLK_HOME)
         {
@@ -55,27 +56,7 @@ namespace OpenLoco::Ui::TextInput
         }
         else if (keyCode == SDLK_END)
         {
-            cursorPosition = buffer.length();
-        }
-        else if (keyCode == SDLK_LEFT)
-        {
-            if (cursorPosition == 0)
-            {
-                // Cursor is at beginning. No change required, but consume input
-                return true;
-            }
-
-            cursorPosition -= 1;
-        }
-        else if (keyCode == SDLK_RIGHT)
-        {
-            if (cursorPosition == buffer.length())
-            {
-                // Cursor is at end. No change required, but consume input
-                return true;
-            }
-
-            cursorPosition += 1;
+            cursorPosition = buffer.size();
         }
 
         cursorFrame = 0;
@@ -151,34 +132,19 @@ namespace OpenLoco::Ui::TextInput
     // 0x004CEBFB
     void InputSession::sanitizeInput()
     {
-        buffer.erase(
-            std::remove_if(
-                buffer.begin(),
-                buffer.end(),
-                [](unsigned char chr) {
-                    if (chr < ' ')
-                    {
-                        return true;
-                    }
-                    else if (chr <= 'z')
-                    {
-                        return false;
-                    }
-                    else if (chr == 171)
-                    {
-                        return false;
-                    }
-                    else if (chr == 187)
-                    {
-                        return false;
-                    }
-                    else if (chr >= 191)
-                    {
-                        return false;
-                    }
-
-                    return true;
-                }),
-            buffer.end());
+        std::string cleaned;
+        std::string_view rest(buffer);
+        while (!rest.empty())
+        {
+            const auto count = Localisation::characterLength(rest);
+            const auto chr = static_cast<uint8_t>(rest.front());
+            if (count == 3 || (chr >= ' ' && chr <= 'z') || chr == 171 || chr == 187 || chr >= 191)
+            {
+                cleaned.append(rest.substr(0, count));
+            }
+            rest.remove_prefix(count);
+        }
+        buffer = std::move(cleaned);
+        cursorPosition = buffer.size();
     }
 }

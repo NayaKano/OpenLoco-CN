@@ -16,7 +16,7 @@ namespace OpenLoco::Ui::TextInput
         size_t cursorPosition; // 0x01136FA2
         int16_t xOffset;       // 0x01136FA4
         uint8_t cursorFrame;   // 0x011370A9
-        uint32_t inputLenLimit;
+        uint32_t inputLenLimit = 255;
 
         InputSession() = default;
         InputSession(std::string_view initialString, uint32_t inputSize)

@@ -27,6 +27,20 @@
 #include <iostream>
 #include <memory>
 #include <numeric>
+#include <optional>
+#include <unordered_map>
+#include <vector>
+
+#ifdef _WIN32
+#    ifndef NOMINMAX
+#        define NOMINMAX
+#    endif
+#    include <windows.h>
+#    ifdef small
+#        undef small
+#    endif
+#endif
+#include <mutex>
 
 using namespace OpenLoco::Utility;
 using namespace OpenLoco::Gfx;
@@ -35,13 +49,33 @@ using namespace OpenLoco::Diagnostics;
 
 namespace OpenLoco::Gfx
 {
+    // Keep font sprites outside both transient previews and installed objects.
+    constexpr uint32_t kGlyphBase = G1ExpectedCount::kDisc + G1ExpectedCount::kTemporaryObjects + G1ExpectedCount::kObjects;
+    constexpr uint32_t kGlyphLimit = kGlyphBase + 65536;
+    static_assert(kGlyphLimit < 0x7FFFF);
+    static std::mutex _glyphMutex;
+
     // 0x009E2424
-    static std::array<G1Element, G1ExpectedCount::kDisc + G1ExpectedCount::kTemporaryObjects + G1ExpectedCount::kObjects> _g1Elements;
+    static std::array<G1Element, kGlyphLimit> _g1Elements;
 
     static std::unique_ptr<std::byte[]> _g1Buffer;
 
     // 0x0112C884
     static std::array<std::array<uint8_t, 224>, 4> _characterWidths;
+
+    struct DynamicGlyph
+    {
+        uint32_t imageIndex = 0;
+        int16_t advanceWidth = 0;
+        int16_t bitmapWidth = 0;
+        int16_t bitmapHeight = 0;
+        int16_t xOffset = 0;
+        int16_t yOffset = 0;
+        std::unique_ptr<uint8_t[]> pixels;
+    };
+
+    static std::unordered_map<uint64_t, DynamicGlyph> _dynamicGlyphs;
+    static uint32_t _nextDynamicGlyphIndex = kGlyphBase;
 
     // 0x0113ED20
     static std::array<PaletteEntry, 256> _rgbaPalette;
@@ -164,9 +198,306 @@ namespace OpenLoco::Gfx
         return enumValue(font);
     }
 
+    static bool isBuiltinCharacter(char32_t character)
+    {
+        return character >= 32 && character <= 255;
+    }
+
+    static uint64_t getDynamicGlyphKey(Font font, char32_t character)
+    {
+        return (static_cast<uint64_t>(static_cast<uint16_t>(enumValue(font))) << 32) | character;
+    }
+
     static uint32_t getImageIdForCharacter(Font font, uint8_t character)
     {
         return ImageIds::characters_medium_normal_space + (character - 32) + getFontBaseIndex(font);
+    }
+
+#ifdef _WIN32
+    static std::vector<wchar_t> toUtf16(char32_t character)
+    {
+        if (character <= 0xFFFF)
+        {
+            return { static_cast<wchar_t>(character), L'\0' };
+        }
+
+        character -= 0x10000;
+        return {
+            static_cast<wchar_t>(0xD800 + ((character >> 10) & 0x3FF)),
+            static_cast<wchar_t>(0xDC00 + (character & 0x3FF)),
+            L'\0'
+        };
+    }
+
+    struct DynamicGlyphFontSpec
+    {
+        int height;
+        int weight;
+        int luminanceThreshold;
+        const wchar_t* primaryFamily;
+    };
+
+    static DynamicGlyphFontSpec getDynamicGlyphFontSpec(Font font)
+    {
+        DynamicGlyphFontSpec spec{};
+        switch (font)
+        {
+            case Font::small:
+                spec = { 11, FW_NORMAL, 0x68, L"Microsoft YaHei UI" };
+                break;
+
+            case Font::large:
+                spec = { 19, FW_NORMAL, 0x84, L"Microsoft YaHei UI" };
+                break;
+
+            case Font::medium_bold:
+                spec = { 12, FW_MEDIUM, 0x70, L"Microsoft YaHei UI" };
+                break;
+
+            case Font::medium_normal:
+            default:
+                spec = { 12, FW_NORMAL, 0x70, L"Microsoft YaHei UI" };
+                break;
+        }
+        return spec;
+    }
+
+    static HFONT createDynamicGlyphFont(Font font, const wchar_t* family)
+    {
+        const auto spec = getDynamicGlyphFontSpec(font);
+        return CreateFontW(
+            -spec.height,
+            0,
+            0,
+            0,
+            spec.weight,
+            FALSE,
+            FALSE,
+            FALSE,
+            DEFAULT_CHARSET,
+            OUT_TT_PRECIS,
+            CLIP_DEFAULT_PRECIS,
+            ANTIALIASED_QUALITY,
+            DEFAULT_PITCH | FF_DONTCARE,
+            family);
+    }
+
+    static std::optional<DynamicGlyph> rasterizeDynamicGlyph(Font font, char32_t character)
+    {
+        auto utf16 = toUtf16(character);
+
+        HDC dc = CreateCompatibleDC(nullptr);
+        if (dc == nullptr)
+        {
+            return std::nullopt;
+        }
+
+        const auto utf16Length = static_cast<int>(utf16.size() - 1);
+        const auto fontSpec = getDynamicGlyphFontSpec(font);
+        std::array<const wchar_t*, 12> fontFallbacks = {
+            fontSpec.primaryFamily,
+            L"Microsoft YaHei",
+            L"Microsoft JhengHei UI",
+            L"Microsoft JhengHei",
+            L"SimSun",
+            L"Noto Sans CJK SC",
+            L"DengXian",
+            L"Yu Gothic UI",
+            L"Malgun Gothic",
+            L"SimSun-ExtB",
+            L"SimSunExtG",
+            L"Segoe UI Symbol",
+        };
+
+        HFONT fontHandle = nullptr;
+        HGDIOBJ previousFont = nullptr;
+        for (const auto* family : fontFallbacks)
+        {
+            fontHandle = createDynamicGlyphFont(font, family);
+            if (fontHandle == nullptr)
+            {
+                continue;
+            }
+
+            previousFont = SelectObject(dc, fontHandle);
+            std::vector<WORD> glyphIndices(static_cast<size_t>(utf16Length));
+            if (GetGlyphIndicesW(dc, utf16.data(), utf16Length, glyphIndices.data(), GGI_MARK_NONEXISTING_GLYPHS) != GDI_ERROR)
+            {
+                const auto hasMissingGlyph = std::ranges::any_of(glyphIndices, [](WORD glyph) { return glyph == 0xFFFF; });
+                if (!hasMissingGlyph)
+                {
+                    break;
+                }
+            }
+
+            SelectObject(dc, previousFont);
+            DeleteObject(fontHandle);
+            fontHandle = nullptr;
+            previousFont = nullptr;
+        }
+
+        if (fontHandle == nullptr || previousFont == nullptr)
+        {
+            DeleteDC(dc);
+            return std::nullopt;
+        }
+
+        SetBkMode(dc, OPAQUE);
+        SetBkColor(dc, RGB(0, 0, 0));
+        SetTextColor(dc, RGB(255, 255, 255));
+        SetTextAlign(dc, TA_LEFT | TA_TOP | TA_NOUPDATECP);
+
+        SIZE extent{};
+        if (!GetTextExtentPoint32W(dc, utf16.data(), utf16Length, &extent))
+        {
+            SelectObject(dc, previousFont);
+            DeleteObject(fontHandle);
+            DeleteDC(dc);
+            return std::nullopt;
+        }
+
+        TEXTMETRICW metrics{};
+        if (!GetTextMetricsW(dc, &metrics))
+        {
+            SelectObject(dc, previousFont);
+            DeleteObject(fontHandle);
+            DeleteDC(dc);
+            return std::nullopt;
+        }
+
+        const int dibWidth = std::max(extent.cx + 8, 8L);
+        const int dibHeight = std::max(metrics.tmHeight + 8, 8L);
+
+        BITMAPINFO info{};
+        info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+        info.bmiHeader.biWidth = dibWidth;
+        info.bmiHeader.biHeight = -dibHeight;
+        info.bmiHeader.biPlanes = 1;
+        info.bmiHeader.biBitCount = 32;
+        info.bmiHeader.biCompression = BI_RGB;
+
+        void* bitmapPixels = nullptr;
+        HBITMAP bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &bitmapPixels, nullptr, 0);
+        if (bitmap == nullptr || bitmapPixels == nullptr)
+        {
+            SelectObject(dc, previousFont);
+            DeleteObject(fontHandle);
+            DeleteDC(dc);
+            return std::nullopt;
+        }
+
+        HGDIOBJ previousBitmap = SelectObject(dc, bitmap);
+
+        RECT rect{ 0, 0, dibWidth, dibHeight };
+        FillRect(dc, &rect, static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
+        TextOutW(dc, 2, 2, utf16.data(), utf16Length);
+
+        GdiFlush();
+        const auto* pixels32 = static_cast<const uint32_t*>(bitmapPixels);
+        int minX = dibWidth;
+        int minY = dibHeight;
+        int maxX = -1;
+        int maxY = -1;
+
+        for (int y = 0; y < dibHeight; ++y)
+        {
+            for (int x = 0; x < dibWidth; ++x)
+            {
+                const auto pixel = pixels32[y * dibWidth + x];
+                if ((pixel & 0x00FFFFFF) != 0)
+                {
+                    minX = std::min(minX, x);
+                    minY = std::min(minY, y);
+                    maxX = std::max(maxX, x);
+                    maxY = std::max(maxY, y);
+                }
+            }
+        }
+
+        DynamicGlyph glyph{};
+        glyph.advanceWidth = static_cast<int16_t>(std::max<LONG>(extent.cx, 1));
+        if (maxX >= minX && maxY >= minY)
+        {
+            glyph.bitmapWidth = static_cast<int16_t>(maxX - minX + 1);
+            glyph.bitmapHeight = static_cast<int16_t>(maxY - minY + 1);
+            glyph.xOffset = static_cast<int16_t>(minX - 2);
+            glyph.yOffset = static_cast<int16_t>(minY - 2 - (font == Font::large ? 3 : 2));
+            glyph.pixels = std::make_unique<uint8_t[]>(static_cast<size_t>(glyph.bitmapWidth) * glyph.bitmapHeight);
+
+            for (int y = 0; y < glyph.bitmapHeight; ++y)
+            {
+                for (int x = 0; x < glyph.bitmapWidth; ++x)
+                {
+                    const auto pixel = pixels32[(minY + y) * dibWidth + (minX + x)];
+                    const auto r = (pixel >> 16) & 0xFF;
+                    const auto g = (pixel >> 8) & 0xFF;
+                    const auto b = pixel & 0xFF;
+                    const auto luminance = static_cast<uint8_t>((r * 54 + g * 183 + b * 19) >> 8);
+                    glyph.pixels[static_cast<size_t>(y) * glyph.bitmapWidth + x] = luminance >= fontSpec.luminanceThreshold ? PaletteIndex::textRemap0 : PaletteIndex::transparent;
+                }
+            }
+        }
+        else
+        {
+            glyph.bitmapWidth = 1;
+            glyph.bitmapHeight = 1;
+            glyph.pixels = std::make_unique<uint8_t[]>(1);
+            glyph.pixels[0] = PaletteIndex::transparent;
+        }
+
+        SelectObject(dc, previousBitmap);
+        DeleteObject(bitmap);
+        SelectObject(dc, previousFont);
+        DeleteObject(fontHandle);
+        DeleteDC(dc);
+
+        return glyph;
+    }
+#endif
+
+    static const DynamicGlyph* getOrCreateDynamicGlyph(Font font, char32_t character)
+    {
+        const std::scoped_lock lock(_glyphMutex);
+        const auto key = getDynamicGlyphKey(font, character);
+        if (const auto it = _dynamicGlyphs.find(key); it != _dynamicGlyphs.end())
+        {
+            return &it->second;
+        }
+
+#ifdef _WIN32
+        if (_nextDynamicGlyphIndex >= kGlyphLimit)
+        {
+            Logging::error("Dynamic unicode glyph cache exhausted.");
+            return nullptr;
+        }
+
+        auto glyph = rasterizeDynamicGlyph(font, character);
+        if (!glyph.has_value())
+        {
+            return nullptr;
+        }
+
+        glyph->imageIndex = _nextDynamicGlyphIndex++;
+        auto [it, inserted] = _dynamicGlyphs.emplace(key, std::move(*glyph));
+        if (!inserted)
+        {
+            return &it->second;
+        }
+
+        auto& stored = it->second;
+        _g1Elements[stored.imageIndex] = G1Element{};
+        _g1Elements[stored.imageIndex].offset = stored.pixels.get();
+        _g1Elements[stored.imageIndex].width = stored.bitmapWidth;
+        _g1Elements[stored.imageIndex].height = stored.bitmapHeight;
+        _g1Elements[stored.imageIndex].xOffset = stored.xOffset;
+        _g1Elements[stored.imageIndex].yOffset = stored.yOffset;
+        _g1Elements[stored.imageIndex].flags = G1ElementFlags::hasTransparency;
+        _g1Elements[stored.imageIndex].zoomOffset = 0;
+
+        return &stored;
+#else
+        return nullptr;
+#endif
     }
 
     // 0x004949BC
@@ -496,6 +827,14 @@ namespace OpenLoco::Gfx
 
     int16_t getCharacterWidth(Font font, char32_t character)
     {
+        if (!isBuiltinCharacter(character))
+        {
+            if (const auto* glyph = getOrCreateDynamicGlyph(font, character); glyph != nullptr)
+            {
+                return glyph->advanceWidth;
+            }
+            return getCharacterWidth(font, '?');
+        }
         return _characterWidths[getFontBaseIndex(font) / 224][character - 32];
     }
 
@@ -506,6 +845,14 @@ namespace OpenLoco::Gfx
 
     ImageId getImageForCharacter(Font font, char32_t character)
     {
+        if (!isBuiltinCharacter(character))
+        {
+            if (const auto* glyph = getOrCreateDynamicGlyph(font, character); glyph != nullptr)
+            {
+                return ImageId(glyph->imageIndex);
+            }
+            return getImageForCharacter(font, '?');
+        }
         const auto imageId = getImageIdForCharacter(font, character);
         return ImageId(imageId);
     }

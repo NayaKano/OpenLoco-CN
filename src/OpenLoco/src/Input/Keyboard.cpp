@@ -46,7 +46,6 @@ namespace OpenLoco::Input
     static KeyModifier _keyModifier;
     static std::string _cheatBuffer; // 0x0011364A5
     static std::array<Key, 64> _keyQueue;
-    static uint32_t _keyQueueLastWrite;
     static uint32_t _keyQueueReadIndex;
     static uint32_t _keyQueueWriteIndex;
     static BitSet<SDL_SCANCODE_COUNT> _keyboardState;
@@ -189,7 +188,7 @@ namespace OpenLoco::Input
     }
 
     // 0x00406FBA
-    void enqueueKey(uint32_t keycode)
+    static void enqueueInput(uint32_t keycode, uint32_t character)
     {
         uint32_t writeIndex = _keyQueueWriteIndex;
         auto nextWriteIndex = static_cast<uint32_t>((writeIndex + 1) % std::size(_keyQueue));
@@ -197,41 +196,49 @@ namespace OpenLoco::Input
         {
             return;
         }
-        _keyQueueLastWrite = writeIndex;
-        _keyQueue[writeIndex] = { keycode, 0 };
+        _keyQueue[writeIndex] = { keycode, character };
         _keyQueueWriteIndex = nextWriteIndex;
     }
 
     // 0x00406FBA
+    void enqueueKey(uint32_t keycode)
+    {
+        enqueueInput(keycode, 0);
+    }
+
     void handleKeyInput(uint32_t keycode)
     {
-        enqueueKey(keycode);
-
         switch (keycode)
         {
             case SDLK_RETURN:
             case SDLK_BACKSPACE:
+            case SDLK_ESCAPE:
             case SDLK_DELETE:
-            {
-                char c[] = { (char)keycode, '\0' };
-                enqueueText(c);
+                enqueueInput(keycode, keycode);
                 break;
-            }
+            default:
+                enqueueKey(keycode);
+                break;
         }
     }
 
     void enqueueText(const char* text)
     {
-        using namespace Localisation;
-
-        if (text == nullptr || text[0] == '\0')
+        if (text == nullptr)
         {
             return;
         }
 
-        uint32_t index = _keyQueueLastWrite;
-        auto unsignedText = reinterpret_cast<const uint8_t*>(text);
-        _keyQueue[index].charCode = convertUnicodeToLoco(readCodePoint(&unsignedText));
+        // An IME may commit several characters without a matching key-down.
+        // Never overwrite the previous key, which may already have been read.
+        auto ptr = reinterpret_cast<const uint8_t*>(text);
+        while (const auto codepoint = Localisation::readCodePoint(&ptr))
+        {
+            if (codepoint >= 32 && codepoint != SDLK_DELETE)
+            {
+                enqueueInput(SDLK_UNKNOWN, codepoint);
+            }
+        }
     }
 
     // 0x00407028
@@ -339,8 +346,13 @@ namespace OpenLoco::Input
                 continue;
             }
 
-            if (hasKeyModifier(KeyModifier::cheat))
+            // Outside text fields SDL no longer sends an accompanying text event.
+            if (hasKeyModifier(KeyModifier::cheat) && !Input::hasFlag(Flags::widgetFocused))
             {
+                if (nextKey->keyCode >= SDLK_A && nextKey->keyCode <= SDLK_Z)
+                {
+                    nextKey->charCode = nextKey->keyCode;
+                }
                 if (nextKey->charCode >= 'a' && nextKey->charCode <= 'z')
                 {
                     nextKey->charCode = toupper(nextKey->charCode);
@@ -358,6 +370,11 @@ namespace OpenLoco::Input
             }
 
             if (WindowManager::callKeyUpEventBackToFront(nextKey->charCode, nextKey->keyCode))
+            {
+                continue;
+            }
+
+            if (nextKey->keyCode == SDLK_UNKNOWN)
             {
                 continue;
             }

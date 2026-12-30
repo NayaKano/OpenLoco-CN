@@ -47,34 +47,25 @@ namespace OpenLoco
                 break;
             }
 
+            size_t count = 1;
             if (ch >= ControlCodes::oneArgBegin && ch < ControlCodes::oneArgEnd)
             {
-                append(ch);
-                i++;
+                count = 2;
             }
             else if (ch >= ControlCodes::twoArgBegin && ch < ControlCodes::twoArgEnd)
             {
-                if (i + 2 > inputLen)
-                {
-                    throw Exception::OverflowError("String buffer overflow");
-                }
-                appendData(input + i, 2);
-                i += 2;
+                count = 3;
             }
             else if (ch >= ControlCodes::fourArgBegin && ch < ControlCodes::fourArgEnd)
             {
-                if (i + 4 > inputLen)
-                {
-                    throw Exception::OverflowError("String buffer overflow");
-                }
-                appendData(input + i, 4);
-                i += 4;
+                count = 5;
             }
-            else
+            if (i + count > inputLen)
             {
-                append(ch);
-                i++;
+                break;
             }
+            appendData(input + i, count);
+            i += count;
         }
     }
 
