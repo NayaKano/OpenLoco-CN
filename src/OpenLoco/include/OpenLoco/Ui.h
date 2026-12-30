@@ -123,6 +123,7 @@ namespace OpenLoco::Ui
     void minimalHandleInput();
     void setWindowScaling(float newScaleFactor);
     void adjustWindowScale(float adjust_by);
+    void setTextInputActive(bool active);
     bool hasInputFocus();
 
     void windowPositionChanged(int32_t x, int32_t y);

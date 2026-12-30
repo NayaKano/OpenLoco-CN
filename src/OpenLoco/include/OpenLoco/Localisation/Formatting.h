@@ -46,7 +46,10 @@ namespace OpenLoco
 
         // Arguments (2 bytes): int8_t, int8_t
         constexpr uint8_t newlineXY = 17;
-        // 18-22 Not used
+        // Four pages of BMP characters. Both payload bytes have the high bit
+        // set, so names survive NUL-terminated buffers and filename validation.
+        constexpr uint8_t unicodeBegin = 18;
+        constexpr uint8_t unicodeEnd = 22;
         constexpr uint8_t twoArgBegin = newlineXY;
         constexpr uint8_t twoArgEnd = 22 + 1;
 

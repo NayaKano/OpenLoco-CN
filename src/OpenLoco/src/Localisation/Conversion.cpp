@@ -1,3 +1,4 @@
+#include "Localisation/Formatting.h"
 #include "Localisation/Conversion.h"
 #include "Localisation/Unicode.h"
 #include <algorithm>
@@ -241,13 +242,88 @@ namespace OpenLoco::Localisation
         return LocoChar::replacement_character;
     }
 
+    size_t encodeCharacter(char* output, utf32_t codepoint)
+    {
+        const auto native = convertUnicodeToLoco(codepoint);
+        if (codepoint <= 255 || native != LocoChar::replacement_character
+            || codepoint > 0xFFFF || (codepoint >= 0xD800 && codepoint <= 0xDFFF))
+        {
+            output[0] = static_cast<char>(native);
+            return 1;
+        }
+        output[0] = static_cast<char>(ControlCodes::unicodeBegin + (codepoint >> 14));
+        output[1] = static_cast<char>(0x80 | ((codepoint >> 7) & 0x7F));
+        output[2] = static_cast<char>(0x80 | (codepoint & 0x7F));
+        return 3;
+    }
+
+    char32_t decodeCharacter(uint8_t prefix, const void* payload)
+    {
+        const auto* bytes = static_cast<const uint8_t*>(payload);
+        return ((prefix - ControlCodes::unicodeBegin) << 14) | ((bytes[0] & 0x7F) << 7) | (bytes[1] & 0x7F);
+    }
+
+    size_t characterLength(std::string_view text)
+    {
+        if (text.empty())
+        {
+            return 0;
+        }
+        const auto prefix = static_cast<uint8_t>(text.front());
+        return prefix >= ControlCodes::unicodeBegin && prefix < ControlCodes::unicodeEnd
+                && text.size() >= 3 && (text[1] & text[2] & 0x80)
+            ? 3
+            : 1;
+    }
+
+    std::string toUtf8(std::string_view text)
+    {
+        std::string result;
+        while (!text.empty())
+        {
+            const auto n = characterLength(text);
+            const auto first = static_cast<uint8_t>(text.front());
+            const auto cp = n == 3 ? decodeCharacter(first, text.data() + 1)
+                                   : (first < 128 ? first : convertLocoToUnicode(first));
+            if (cp < 128)
+            {
+                result += static_cast<char>(cp);
+            }
+            else
+            {
+                if (cp >= 0x10000)
+                {
+                    result += static_cast<char>(0xF0 | (cp >> 18));
+                    result += static_cast<char>(0x80 | ((cp >> 12) & 63));
+                }
+                else if (cp >= 0x800)
+                {
+                    result += static_cast<char>(0xE0 | (cp >> 12));
+                }
+                if (cp >= 0x800)
+                {
+                    result += static_cast<char>(0x80 | ((cp >> 6) & 63));
+                }
+                else
+                {
+                    result += static_cast<char>(0xC0 | (cp >> 6));
+                }
+                result += static_cast<char>(0x80 | (cp & 63));
+            }
+            text.remove_prefix(n);
+        }
+        return result;
+    }
+
     std::string convertUnicodeToLoco(const std::string& unicodeString)
     {
         std::string out;
         const uint8_t* input = (uint8_t*)unicodeString.c_str();
         while (utf32_t unicodePoint = readCodePoint(&input))
         {
-            out += convertUnicodeToLoco(unicodePoint);
+            char encoded[3];
+            const auto count = encodeCharacter(encoded, unicodePoint);
+            out.append(encoded, count);
         }
 
         return out;

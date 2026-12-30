@@ -57,7 +57,7 @@ namespace OpenLoco::Localisation
     static std::unique_ptr<char[]> readString(const char* value, size_t size)
     {
         // Take terminating NULL character in account
-        auto str = std::make_unique<char[]>(size + 1);
+        auto str = std::make_unique<char[]>(size * 2 + 1);
         char* out = str.get();
 
         const utf8_t* ptr = (utf8_t*)value;
@@ -216,8 +216,7 @@ namespace OpenLoco::Localisation
             }
             else
             {
-                *out = convertUnicodeToLoco(codepoint);
-                out++;
+                out += encodeCharacter(out, codepoint);
             }
 
             if (codepoint == '\0')

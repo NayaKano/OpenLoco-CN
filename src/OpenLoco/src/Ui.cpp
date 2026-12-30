@@ -274,11 +274,6 @@ namespace OpenLoco::Ui
         }
         drawingEngine.resize(pixelWidth, pixelHeight);
 
-        // SDL2 always activated text input by default on desktop platforms, SDL3 does not.
-        // TODO: Do this properly and activate/deactivate depending on textbox focus, we should also
-        // set the input rectangle to avoid IME issues.
-        SDL_StartTextInput(_window);
-
         SDL_DestroyProperties(props);
 
 #if !(defined(__APPLE__) && defined(__MACH__))
@@ -1057,6 +1052,22 @@ namespace OpenLoco::Ui
 
         setWindowScaling(newScaleFactor);
         Config::write();
+    }
+
+    void setTextInputActive(bool active)
+    {
+        if (_window == nullptr || active == SDL_TextInputActive(_window))
+        {
+            return;
+        }
+        if (active)
+        {
+            SDL_StartTextInput(_window);
+        }
+        else
+        {
+            SDL_StopTextInput(_window);
+        }
     }
 
     bool hasInputFocus()

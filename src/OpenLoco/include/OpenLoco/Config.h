@@ -160,7 +160,7 @@ namespace OpenLoco::Config
         std::string lastSavePath;
         std::string lastLandscapePath;
 
-        std::string language = "en-GB";
+        std::string language = "zh-CN";
         MeasurementFormat measurementFormat;
         ObjectHeader preferredCurrency;
         bool usePreferredCurrencyForNewGames = false;

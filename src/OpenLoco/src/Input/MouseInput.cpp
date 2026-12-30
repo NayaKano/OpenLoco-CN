@@ -1,3 +1,4 @@
+#include "Ui.h"
 #include "Audio/Audio.h"
 #include "Config.h"
 #include "Entities/EntityManager.h"
@@ -273,12 +274,14 @@ namespace OpenLoco::Input
         _focusedWidgetIndex = index;
 
         setFlag(Flags::widgetFocused);
+        Ui::setTextInputActive(true);
     }
 
     void resetFocus()
     {
         _focusedWindowType = WindowType::undefined;
         resetFlag(Flags::widgetFocused);
+        Ui::setTextInputActive(false);
     }
 
     // 0x004C6E65
