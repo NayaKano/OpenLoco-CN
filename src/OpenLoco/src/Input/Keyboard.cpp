@@ -509,6 +509,18 @@ namespace OpenLoco::Input
         Input::setFlag(Flags::viewportScrolling);
     }
 
+    static bool isPanKeyDown(Shortcut shortcut)
+    {
+        const auto& binding = Shortcuts::getBinding(shortcut);
+        if (binding.keyCode == kInvalidKeyCode || binding.modifiers != (_keyModifier & ~KeyModifier::cheat))
+        {
+            return false;
+        }
+
+        const auto scan = SDL_GetScancodeFromKey(binding.keyCode, nullptr);
+        return scan != SDL_SCANCODE_UNKNOWN && _keyboardState[scan];
+    }
+
     static void keyScroll()
     {
         if (Tutorial::state() != Tutorial::State::none)
@@ -521,29 +533,31 @@ namespace OpenLoco::Input
             return;
         }
 
-        if (WindowManager::find(WindowType::textInput) != nullptr)
+        if (!Ui::hasInputFocus() || Input::hasFlag(Flags::widgetFocused)
+            || WindowManager::find(WindowType::textInput) != nullptr
+            || WindowManager::find(WindowType::editKeyboardShortcut) != nullptr)
         {
             return;
         }
 
         Ui::Point delta = { 0, 0 };
 
-        if (_keyboardState[SDL_SCANCODE_LEFT])
+        if (_keyboardState[SDL_SCANCODE_LEFT] || isPanKeyDown(Shortcut::scrollMapLeft))
         {
             delta.x -= Config::get().edgeScrollingSpeed;
         }
 
-        if (_keyboardState[SDL_SCANCODE_UP])
+        if (_keyboardState[SDL_SCANCODE_UP] || isPanKeyDown(Shortcut::scrollMapUp))
         {
             delta.y -= Config::get().edgeScrollingSpeed;
         }
 
-        if (_keyboardState[SDL_SCANCODE_DOWN])
+        if (_keyboardState[SDL_SCANCODE_DOWN] || isPanKeyDown(Shortcut::scrollMapDown))
         {
             delta.y += Config::get().edgeScrollingSpeed;
         }
 
-        if (_keyboardState[SDL_SCANCODE_RIGHT])
+        if (_keyboardState[SDL_SCANCODE_RIGHT] || isPanKeyDown(Shortcut::scrollMapRight))
         {
             delta.x += Config::get().edgeScrollingSpeed;
         }

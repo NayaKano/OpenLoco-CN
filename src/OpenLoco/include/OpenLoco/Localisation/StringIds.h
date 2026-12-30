@@ -2197,6 +2197,11 @@ namespace OpenLoco::StringIds
     constexpr StringId preferred_toolbar_layout_all_panels_on_top = 2485;
     constexpr StringId preferred_toolbar_layout_all_panels_centred_on_top = 2486;
 
+    constexpr StringId shortcut_scroll_map_left = 3017;
+    constexpr StringId shortcut_scroll_map_up = 3018;
+    constexpr StringId shortcut_scroll_map_down = 3019;
+    constexpr StringId shortcut_scroll_map_right = 3020;
+
     constexpr StringId temporary_object_load_str_0 = 8192;
     constexpr StringId temporary_object_load_str_1 = 8193;
     constexpr StringId temporary_object_load_str_2 = 8194;

@@ -726,6 +726,9 @@ namespace OpenLoco::Input::Shortcuts
         Windows::Debug::open();
     }
 
+    // Scrolling is continuous and handled by keyScroll, not by key repeat.
+    static void scrollMap() {}
+
     void initialize()
     {
         // clang-format off
@@ -749,16 +752,16 @@ namespace OpenLoco::Input::Shortcuts
         ShortcutManager::add(Shortcut::toggleHeightMarksOnTracks,       StringIds::shortcut_toggle_height_marks_on_tracks,      toggleHeightMarksOnTracks,      "toggleHeightMarksOnTracks",        "9");
         ShortcutManager::add(Shortcut::toggleDirArrowsonTracks,         StringIds::shortcut_toggle_dir_arrows_on_tracks,        toggleDirArrowsOnTracks,        "toggleDirArrowsOnTracks",          "0");
         ShortcutManager::add(Shortcut::adjustLand,                      StringIds::shortcut_adjust_land,                        adjustLand,                     "adjustLand",                       "L");
-        ShortcutManager::add(Shortcut::adjustWater,                     StringIds::shortcut_adjust_water,                       adjustWater,                    "adjustWater",                      "W");
+        ShortcutManager::add(Shortcut::adjustWater,                     StringIds::shortcut_adjust_water,                       adjustWater,                    "adjustWater",                      "Left Shift+W");
         ShortcutManager::add(Shortcut::plantTrees,                      StringIds::shortcut_plant_trees,                        plantTrees,                     "plantTrees",                       "P");
         ShortcutManager::add(Shortcut::bulldozeArea,                    StringIds::shortcut_bulldoze_area,                      bulldozeArea,                   "bulldozeArea",                     "X");
         ShortcutManager::add(Shortcut::buildTracks,                     StringIds::shortcut_build_tracks,                       buildTracks,                    "buildTracks",                      "T");
         ShortcutManager::add(Shortcut::buildRoads,                      StringIds::shortcut_build_roads,                        buildRoads,                     "buildRoads",                       "R");
-        ShortcutManager::add(Shortcut::buildAirports,                   StringIds::shortcut_build_airports,                     buildAirports,                  "buildAirports",                    "A");
-        ShortcutManager::add(Shortcut::buildShipPorts,                  StringIds::shortcut_build_ship_ports,                   buildShipPorts,                 "buildShipPorts",                   "D");
+        ShortcutManager::add(Shortcut::buildAirports,                   StringIds::shortcut_build_airports,                     buildAirports,                  "buildAirports",                    "Left Shift+A");
+        ShortcutManager::add(Shortcut::buildShipPorts,                  StringIds::shortcut_build_ship_ports,                   buildShipPorts,                 "buildShipPorts",                   "Left Shift+D");
         ShortcutManager::add(Shortcut::buildNewVehicles,                StringIds::shortcut_build_new_vehicles,                 buildNewVehicles,               "buildNewVehicles",                 "N");
         ShortcutManager::add(Shortcut::showVehiclesList,                StringIds::shortcut_show_vehicles_list,                 showVehiclesList,               "showVehiclesList",                 "V");
-        ShortcutManager::add(Shortcut::showStationsList,                StringIds::shortcut_show_stations_list,                 showStationsList,               "showStationsList",                 "S");
+        ShortcutManager::add(Shortcut::showStationsList,                StringIds::shortcut_show_stations_list,                 showStationsList,               "showStationsList",                 "Left Shift+S");
         ShortcutManager::add(Shortcut::showTownsList,                   StringIds::shortcut_show_towns_list,                    showTownsList,                  "showTownsList",                    "U");
         ShortcutManager::add(Shortcut::showIndustriesList,              StringIds::shortcut_show_industries_list,               showIndustriesList,             "showIndustriesList",               "I");
         ShortcutManager::add(Shortcut::showCompaniesList,               StringIds::shortcut_show_companies_list,                showCompaniesList,              "showCompaniesList",                "C");
@@ -784,6 +787,10 @@ namespace OpenLoco::Input::Shortcuts
         ShortcutManager::add(Shortcut::gameSpeedFastForward,            StringIds::shortcut_game_speed_fast_forward,            gameSpeedFastForward,           "gameSpeedFastForward",             "");
         ShortcutManager::add(Shortcut::gameSpeedExtraFastForward,       StringIds::shortcut_game_speed_extra_fast_forward,      gameSpeedExtraFastForward,      "gameSpeedExtraFastForward",        "");
         ShortcutManager::add(Shortcut::openDebugWindow,                 StringIds::shortcut_debug_window,                       openDebugWindow,                "openDebugWindow",                  "F10");
+        ShortcutManager::add(Shortcut::scrollMapLeft,                   StringIds::shortcut_scroll_map_left,                    scrollMap,                      "scrollMapLeft",                    "A");
+        ShortcutManager::add(Shortcut::scrollMapUp,                     StringIds::shortcut_scroll_map_up,                      scrollMap,                      "scrollMapUp",                      "W");
+        ShortcutManager::add(Shortcut::scrollMapDown,                   StringIds::shortcut_scroll_map_down,                    scrollMap,                      "scrollMapDown",                    "S");
+        ShortcutManager::add(Shortcut::scrollMapRight,                  StringIds::shortcut_scroll_map_right,                   scrollMap,                      "scrollMapRight",                   "D");
         // clang-format on
 
         loadBindings();
@@ -898,6 +905,11 @@ namespace OpenLoco::Input::Shortcuts
         }
 
         auto& configShortcuts = Config::get().shortcuts;
+
+        if (const auto it = configShortcuts.find("rotateViewCounterclockwise"); it != configShortcuts.end())
+        {
+            configShortcuts.try_emplace("rotateViewAntiClockwise", it->second);
+        }
 
         _bindings.assign(enumValue(shortcutDefs.back().id) + 1, KeyboardBinding{});
         for (const auto& def : shortcutDefs)
