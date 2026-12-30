@@ -48,24 +48,13 @@
 
 namespace OpenLoco::Version
 {
-    static const char kVersion[] = OPENLOCO_NAME ", "
-        #ifdef OPENLOCO_VERSION_TAG
-            OPENLOCO_VERSION_TAG
-        #else
-            #error "OPENLOCO_VERSION_TAG Not set. Rerun CMake."
-        #endif
-
+    static const char kVersion[] = OPENLOCO_NAME
         " ("
-        #if defined(OPENLOCO_BRANCH) && defined(OPENLOCO_COMMIT_SHA1_SHORT)
-            OPENLOCO_COMMIT_SHA1_SHORT " on " OPENLOCO_BRANCH
-        #elif defined(OPENLOCO_COMMIT_SHA1_SHORT)
+        #if defined(OPENLOCO_COMMIT_SHA1_SHORT)
             OPENLOCO_COMMIT_SHA1_SHORT
-        #elif defined(OPENLOCO_BRANCH)
-            OPENLOCO_BRANCH
         #else
-            "unknown git commit"
+            "source"
         #endif
-
         #ifndef NDEBUG
             ", DEBUG"
         #endif
