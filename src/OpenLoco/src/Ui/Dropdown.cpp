@@ -244,7 +244,7 @@ namespace OpenLoco::Ui::Dropdown
         // 0x00494BF6
         static void sub_494BF6([[maybe_unused]] Window* self, Gfx::DrawingContext& drawingCtx, StringId stringId, int16_t x, int16_t y, int16_t width, AdvancedColour colour, FormatArguments args)
         {
-            StringManager::formatString(_byte_112CC04, stringId, args);
+            StringManager::formatString(_byte_112CC04, std::size(_byte_112CC04), stringId, args);
 
             auto tr = Gfx::TextRenderer(drawingCtx);
 
@@ -411,11 +411,11 @@ namespace OpenLoco::Ui::Dropdown
         {
             _dropdownColumnCount = 1;
             _dropdownItemWidth = 0;
-            _dropdownItemHeight = 10;
+            _dropdownItemHeight = Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
 
             if (flags & (1 << 6))
             {
-                _dropdownItemHeight = itemHeight;
+                _dropdownItemHeight = std::max<uint32_t>(_dropdownItemHeight, itemHeight);
             }
 
             flags &= ~(1 << 6);
@@ -427,7 +427,7 @@ namespace OpenLoco::Ui::Dropdown
 
                 dropdownFormatArgsToFormatArgs(itemCount, args);
 
-                StringManager::formatString(_byte_112CC04, _dropdownItemFormats[itemCount], args);
+                StringManager::formatString(_byte_112CC04, std::size(_byte_112CC04), _dropdownItemFormats[itemCount], args);
 
                 auto stringWidth = Gfx::TextRenderer::getMaxStringWidth(Gfx::Font::medium_bold, _byte_112CC04);
 
@@ -518,11 +518,11 @@ namespace OpenLoco::Ui::Dropdown
         _dropdownColumnCount = 1;
         _dropdownItemWidth = 0;
         _dropdownItemWidth = width;
-        _dropdownItemHeight = 10;
+        _dropdownItemHeight = Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
 
         if (flags & (1 << 6))
         {
-            _dropdownItemHeight = itemHeight;
+            _dropdownItemHeight = std::max<uint32_t>(_dropdownItemHeight, itemHeight);
         }
 
         flags &= ~(1 << 6);
@@ -786,11 +786,11 @@ namespace OpenLoco::Ui::Dropdown
 
         _dropdownColumnCount = 1;
         _dropdownItemWidth = width;
-        _dropdownItemHeight = 10;
+        _dropdownItemHeight = Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
 
         if (flags & (1 << 6))
         {
-            _dropdownItemHeight = itemHeight;
+            _dropdownItemHeight = std::max<uint32_t>(_dropdownItemHeight, itemHeight);
         }
 
         flags &= ~(1 << 6);

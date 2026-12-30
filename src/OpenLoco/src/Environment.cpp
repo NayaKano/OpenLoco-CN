@@ -91,12 +91,16 @@ namespace OpenLoco::Environment
 
         Logging::error("Unable to automatically find the Locomotion game folder.\n"
                        "Please provide the location manually.");
-        Ui::showMessageBox("OpenLoco", "Unable to automatically detect the Locomotion game folder.\n"
-                                       "Please locate the Locomotion game folder manually.");
+        const bool chinese = cfg.language == "zh-CN";
+        Ui::showMessageBox("OpenLoco-CN", chinese
+                ? "未找到原版 Locomotion。请选择包含 Data、ObjData 和 Scenarios 的游戏安装目录。"
+                : "Unable to automatically detect Locomotion. Please select the original game folder.");
 
-        // Let user manually specify the Locomotion install folder, and verify files are present
-        path = Platform::showFolderPicker("Select Locomotion's game folder");
-
+        path = Platform::showFolderPicker(chinese ? "选择原版 Locomotion 安装目录" : "Select Locomotion's game folder");
+        if (path.empty())
+        {
+            std::exit(0);
+        }
         if (validateLocoInstallPath(path))
         {
             cfg.locoInstallPath = path.make_preferred().u8string();
@@ -106,9 +110,9 @@ namespace OpenLoco::Environment
 
         // Files could not be located -- bail with a helpful error message
         Logging::error("The selected folder does not contain Data/g1.DAT");
-        Ui::showMessageBox("OpenLoco", "The selected folder does not contain Data/g1.DAT, suggesting it is not a Locomotion\n"
-                                       "install folder. Please verify the folder contains the original Locomotion game files,\n"
-                                       "then restart OpenLoco to try again.");
+        Ui::showMessageBox("OpenLoco-CN", chinese
+                ? "所选文件夹没有 Data/g1.DAT。请确认原版已安装，再启动 OpenLoco-CN 选择游戏根目录。"
+                : "The selected folder does not contain Data/g1.DAT. Check the original installation and restart OpenLoco-CN.");
 
         std::exit(-1);
     }

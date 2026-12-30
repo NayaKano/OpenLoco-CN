@@ -30,7 +30,10 @@ namespace OpenLoco::Ui::Windows::MusicSelection
     static constexpr auto kColumnYearsWidth = 75;
     static constexpr auto kStatusBarClearance = 13;
     static constexpr auto kPadding = 4;
-    static constexpr uint8_t kRowHeight = 12; // CJK: 15
+    static uint8_t rowHeight()
+    {
+        return Config::get().language == "zh-CN" ? 15 : 12;
+    }
 
     // TODO: make this an attribute of the Music Selection window object rather than static
     static std::vector<Jukebox::MusicId> playlist;
@@ -209,9 +212,9 @@ namespace OpenLoco::Ui::Windows::MusicSelection
             auto musicTrack = playlist[row]; // id of music track on this row
             const auto& musicInfo = Jukebox::getMusicInfo(musicTrack);
 
-            if (y + kRowHeight < rt.y)
+            if (y + rowHeight() < rt.y)
             {
-                y += kRowHeight;
+                y += rowHeight();
                 continue;
             }
             else if (y > rt.y + rt.height)
@@ -224,7 +227,7 @@ namespace OpenLoco::Ui::Windows::MusicSelection
             // Draw hightlight on hovered row
             if (row == window.rowHover)
             {
-                drawingCtx.drawRect(0, y, 800, kRowHeight, enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
+                drawingCtx.drawRect(0, y, 800, rowHeight(), enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
                 textColour = StringIds::wcolour2_stringid;
             }
 
@@ -289,14 +292,14 @@ namespace OpenLoco::Ui::Windows::MusicSelection
                 }
             }
 
-            y += kRowHeight;
+            y += rowHeight();
         }
     }
 
     // 0x004C176C
     static void getScrollSize([[maybe_unused]] Ui::Window& window, [[maybe_unused]] uint32_t scrollIndex, [[maybe_unused]] int32_t& scrollWidth, int32_t& scrollHeight)
     {
-        scrollHeight = kRowHeight * Jukebox::kNumMusicTracks;
+        scrollHeight = rowHeight() * Jukebox::kNumMusicTracks;
     }
 
     // 0x004C1757
@@ -320,7 +323,7 @@ namespace OpenLoco::Ui::Windows::MusicSelection
     // 0x004C1799
     static void onScrollMouseDown(Ui::Window& window, [[maybe_unused]] int16_t x, int16_t y, [[maybe_unused]] uint8_t scroll_index)
     {
-        const uint16_t currentRow = y / kRowHeight;
+        const uint16_t currentRow = y / rowHeight();
         if (currentRow >= window.rowCount)
         {
             return;
@@ -349,7 +352,7 @@ namespace OpenLoco::Ui::Windows::MusicSelection
     // 0x004C1771
     static void onScrollMouseOver(Ui::Window& window, [[maybe_unused]] int16_t x, int16_t y, [[maybe_unused]] uint8_t scroll_index)
     {
-        uint16_t currentRow = y / kRowHeight;
+        uint16_t currentRow = y / rowHeight();
         if (currentRow >= window.rowCount || currentRow == window.rowHover)
         {
             return;

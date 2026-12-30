@@ -104,6 +104,7 @@ namespace OpenLoco::Scenario
     constexpr uint8_t kMaxAltitudeTrees = 40;
 
     Season nextSeason(Season season);
+    void refreshScenarioText();
     void initialiseSnowLine();
     void tickSnowLine(int32_t currentDayOfYear);
 

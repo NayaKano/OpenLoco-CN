@@ -551,7 +551,7 @@ namespace OpenLoco
             else
             {
                 // This is a bad object! But will keep loading
-                Logging::error("Object has too few images for body sprites!");
+                Logging::error("Object {} has too few images for body sprites!", ObjectManager::getStringTableHeader(handle).getName());
                 bodySprite.flatImageId = ImageId::kIndexUndefined;
                 bodySprite.gentleImageId = ImageId::kIndexUndefined;
                 bodySprite.steepImageId = ImageId::kIndexUndefined;
@@ -596,7 +596,7 @@ namespace OpenLoco
             else
             {
                 // This is a bad object! But we will keep loading anyway!
-                Logging::error("Object has too few images for bogie sprites!");
+                Logging::error("Object {} has too few images for bogie sprites!", ObjectManager::getStringTableHeader(handle).getName());
                 bogieSprite.flatImageIds = ImageId::kIndexUndefined;
                 bogieSprite.gentleImageIds = ImageId::kIndexUndefined;
                 bogieSprite.steepImageIds = ImageId::kIndexUndefined;
@@ -607,9 +607,7 @@ namespace OpenLoco
         if (imgRes.imageOffset + offset != ObjectManager::getTotalNumImages())
         {
             // There are some official objects that suffer from this so can't assert on this.
-            // TODO: This does not work you can't get a header from a temporary object.
-            // This verbose message will only make sense when loading a save/scenario.
-            const auto& header = ObjectManager::getHeader(handle);
+            const auto& header = ObjectManager::getStringTableHeader(handle);
             std::string objName(header.getName());
             Logging::verbose("Incorrect number of images for object: {}", objName);
         }

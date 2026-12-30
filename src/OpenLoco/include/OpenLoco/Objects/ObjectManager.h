@@ -157,6 +157,7 @@ namespace OpenLoco::ObjectManager
     std::optional<TempLoadMetaData> loadTemporaryObject(const ObjectHeader& header);
     Object* getTemporaryObject();
     bool isTemporaryObjectLoad();
+    const ObjectHeader& getStringTableHeader(const LoadedObjectHandle& handle);
 
     std::optional<LoadedObjectHandle> findObjectHandle(const ObjectHeader& header);
     // Calls findObjectHandle and if can't find performs a secondary check with slightly looser

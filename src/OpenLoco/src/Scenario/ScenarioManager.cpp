@@ -228,8 +228,8 @@ namespace OpenLoco::ScenarioManager
         }
 
         auto* stex = reinterpret_cast<ScenarioTextObject*>(ObjectManager::getTemporaryObject());
-        StringManager::formatString(entry.scenarioName, stex->name);
-        StringManager::formatString(entry.description, stex->details);
+        StringManager::formatString(entry.scenarioName, sizeof(entry.scenarioName), stex->name);
+        StringManager::formatString(entry.description, sizeof(entry.description), stex->details);
         ObjectManager::freeTemporaryObject();
         return true;
     }
@@ -261,7 +261,7 @@ namespace OpenLoco::ScenarioManager
         const auto stringId = argsView.pop<StringId>();
 
         // TODO: Validate that argsView is copied in the current state.
-        StringManager::formatString(entry.objective, stringId, argsView);
+        StringManager::formatString(entry.objective, sizeof(entry.objective), stringId, argsView);
 
         ObjectManager::freeTemporaryObject();
 

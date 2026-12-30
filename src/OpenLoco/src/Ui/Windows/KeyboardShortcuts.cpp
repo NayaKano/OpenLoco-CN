@@ -1,3 +1,4 @@
+#include "Config.h"
 #include "Graphics/Colour.h"
 #include "Graphics/ImageIds.h"
 #include "Graphics/RenderTarget.h"
@@ -26,7 +27,10 @@ using namespace OpenLoco::Input;
 
 namespace OpenLoco::Ui::Windows::KeyboardShortcuts
 {
-    static constexpr int kRowHeight = 10; // CJK: 13
+    static int rowHeight()
+    {
+        return Config::get().language == "zh-CN" ? 13 : 10;
+    }
 
     static constexpr Ui::Size kWindowSize = { 420, 238 };
     static constexpr Ui::Size kMaxWindowSize = { 600, 800 };
@@ -191,9 +195,9 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
         auto yPos = 0;
         for (auto i = 0; i < self.rowCount; i++)
         {
-            if (yPos + kRowHeight < rt.y)
+            if (yPos + rowHeight() < rt.y)
             {
-                yPos += kRowHeight;
+                yPos += rowHeight();
                 continue;
             }
             else if (yPos > rt.y + rt.height)
@@ -210,14 +214,14 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
                 colour++;
                 drawingCtx.drawRect(1, yPos + 5, width - 1, 1, colour, Gfx::RectFlags::transparent);
 
-                yPos += kRowHeight;
+                yPos += rowHeight();
                 continue;
             }
 
             StringId format = StringIds::black_stringid;
             if (i == self.rowHover)
             {
-                drawingCtx.drawRect(0, yPos, 800, kRowHeight, enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
+                drawingCtx.drawRect(0, yPos, 800, rowHeight(), enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
                 format = StringIds::wcolour2_stringid;
             }
 
@@ -238,7 +242,7 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
             const auto isBound = binding.keyCode != kInvalidKeyCode && binding.modifiers != KeyModifier::invalid;
             if (!isBound)
             {
-                yPos += kRowHeight;
+                yPos += rowHeight();
                 continue;
             }
 
@@ -254,7 +258,7 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
 
             point.x = width / 5 * 3;
             tr.drawStringLeft(point, Colour::black, format, formatter);
-            yPos += kRowHeight;
+            yPos += rowHeight();
         }
     }
 
@@ -291,13 +295,13 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
     // 0x004BE84E
     static void getScrollSize(Ui::Window& self, [[maybe_unused]] uint32_t scrollIndex, [[maybe_unused]] int32_t& scrollWidth, int32_t& scrollHeight)
     {
-        scrollHeight = self.rowCount * kRowHeight;
+        scrollHeight = self.rowCount * rowHeight();
     }
 
     // 0x004BE853
     static void onScrollMouseOver(Ui::Window& self, [[maybe_unused]] int16_t x, int16_t y, [[maybe_unused]] uint8_t scroll_index)
     {
-        auto row = y / kRowHeight;
+        auto row = y / rowHeight();
         if (row >= self.rowCount)
         {
             return;
@@ -313,7 +317,7 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
     // 0x004BE87B
     static void onScrollMouseDown(Ui::Window& self, [[maybe_unused]] int16_t x, int16_t y, [[maybe_unused]] uint8_t scroll_index)
     {
-        auto row = y / kRowHeight;
+        auto row = y / rowHeight();
         if (row >= self.rowCount)
         {
             return;

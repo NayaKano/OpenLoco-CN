@@ -935,6 +935,11 @@ namespace OpenLoco::S5
             }
             Audio::resetSoundObjects();
 
+            if (!hasLoadFlags(flags, LoadFlags::landscape))
+            {
+                Scenario::refreshScenarioText();
+            }
+
             if (hasLoadFlags(flags, LoadFlags::scenario))
             {
                 dst.var_014A = 0;

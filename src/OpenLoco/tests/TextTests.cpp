@@ -1,3 +1,4 @@
+#include <OpenLoco/Graphics/TextRenderer.h>
 #include <OpenLoco/Localisation/Formatting.h>
 #include <gtest/gtest.h>
 
@@ -50,4 +51,35 @@ TEST(LocoStrings, EditAndLimitWholeGlyphs)
     input.sanitizeInput();
     EXPECT_EQ(Localisation::toUtf8(input.buffer), "中站");
     EXPECT_EQ(input.cursorPosition, 6u);
+}
+
+
+TEST(LocoStrings, WrapAtGlyphBoundariesWithinCapacity)
+{
+    using namespace Gfx;
+    const auto glyph = Localisation::convertUnicodeToLoco("站");
+    char text[16]{};
+    const auto in = glyph + glyph + glyph;
+    std::memcpy(text, in.data(), in.size());
+    const auto w = TextRenderer::getStringWidth(Font::medium_bold, glyph.c_str());
+#ifdef _WIN32
+    ASSERT_GT(w, 0u);
+    {
+        const auto [maxWidth, breaks] = TextRenderer::wrapString(Font::medium_bold, text, w);
+        EXPECT_EQ(maxWidth, w);
+        EXPECT_EQ(breaks, 2);
+        EXPECT_EQ(std::string(text + 4), glyph);
+        EXPECT_EQ(std::string(text + 8), glyph);
+    }
+#endif
+    char limited[] = { 'a', ControlCodes::newline, 'b', 0, '!' };
+    TextRenderer::wrapString(Font::medium_bold, std::span<char>(limited, 4), 1);
+    EXPECT_EQ(limited[4], '!');
+}
+
+TEST(LocoStrings, ChineseScenarioNamesAreSafeUtf8FileStems)
+{
+    EXPECT_EQ(Localisation::toFileStem(Localisation::convertUnicodeToLoco("天气世界 2")), "天气世界 2");
+    EXPECT_EQ(Localisation::toFileStem(Localisation::convertUnicodeToLoco("北/南:线? ")), "北_南_线_");
+    EXPECT_EQ(Localisation::toFileStem(".."), "OpenLoco");
 }

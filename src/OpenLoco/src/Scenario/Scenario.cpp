@@ -1,3 +1,4 @@
+#include "Localisation/Conversion.h"
 #include "Scenario/Scenario.h"
 #include "Audio/Audio.h"
 #include "Config.h"
@@ -305,6 +306,17 @@ namespace OpenLoco::Scenario
         return result;
     }
 
+    void refreshScenarioText()
+    {
+        auto& gameState = getGameState();
+        const auto* stexObj = ObjectManager::get<ScenarioTextObject>();
+        if (stexObj != nullptr)
+        {
+            StringManager::formatString(gameState.scenarioName, sizeof(gameState.scenarioName), stexObj->name);
+            StringManager::formatString(gameState.scenarioDetails, sizeof(gameState.scenarioDetails), stexObj->details);
+        }
+    }
+
     void start()
     {
         WindowManager::closeConstructionWindows();
@@ -344,16 +356,10 @@ namespace OpenLoco::Scenario
         std::memcpy(gameState.scenarioDetails, Scenario::getOptions().scenarioDetails, sizeof(gameState.scenarioDetails));
         std::memcpy(gameState.scenarioName, Scenario::getOptions().scenarioName, sizeof(gameState.scenarioName));
 
-        const auto* stexObj = ObjectManager::get<ScenarioTextObject>();
-        if (stexObj != nullptr)
-        {
-            char buffer[256];
-            StringManager::formatString(buffer, sizeof(buffer), stexObj->details);
-            std::strncpy(gameState.scenarioDetails, buffer, sizeof(gameState.scenarioDetails));
-        }
+        refreshScenarioText();
 
         auto savePath = Environment::getPath(Environment::PathId::save);
-        savePath /= std::string(Scenario::getOptions().scenarioName) + S5::extensionSV5;
+        savePath /= fs::u8path(Localisation::toFileStem(gameState.scenarioName) + S5::extensionSV5);
         Game::setActiveSavePath(savePath.u8string());
 
         loadPreferredCurrencyNewGame();

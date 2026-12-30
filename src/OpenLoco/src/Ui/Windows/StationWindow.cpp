@@ -503,7 +503,7 @@ namespace OpenLoco::Ui::Windows::Station
                     scrollHeight += 12;
                     if (cargoStats.origin != StationId(self.number))
                     {
-                        scrollHeight += 10;
+                        scrollHeight += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
                     }
                 }
             }
@@ -619,7 +619,7 @@ namespace OpenLoco::Ui::Windows::Station
 
                     auto point = Point(xPos, y);
                     tr.drawStringRight(point, AdvancedColour(Colour::black).outline(), cargoStr, args);
-                    y += 10;
+                    y += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
                 }
 
                 if (cargo.origin != StationId(self.number))
@@ -631,7 +631,7 @@ namespace OpenLoco::Ui::Windows::Station
 
                     auto point = Point(xPos, y);
                     tr.drawStringRight(point, AdvancedColour(Colour::black).outline(), StringIds::station_cargo_en_route_end, args);
-                    y += 10;
+                    y += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
                 }
 
                 y += 2;
@@ -747,7 +747,7 @@ namespace OpenLoco::Ui::Windows::Station
             {
                 if (station->cargoStats[i].origin != StationId::null)
                 {
-                    scrollHeight += 10;
+                    scrollHeight += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
                 }
             }
         }
@@ -825,7 +825,7 @@ namespace OpenLoco::Ui::Windows::Station
                     tr.drawStringLeft(point, Colour::black, StringIds::station_cargo_rating_percent, args);
                 }
 
-                point.y += 10;
+                point.y += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
                 cargoId++;
             }
         }

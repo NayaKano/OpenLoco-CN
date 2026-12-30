@@ -121,7 +121,7 @@ namespace OpenLoco
             char buffer[255] = {};
             FormatArguments args{};
             args.push(amount);
-            StringManager::formatString(buffer, strFormat, args);
+            StringManager::formatString(buffer, std::size(buffer), strFormat, args);
 
             m->offsetX = -Gfx::TextRenderer::getStringWidth(Gfx::Font::medium_bold, buffer) / 2;
             m->wiggle = 0;

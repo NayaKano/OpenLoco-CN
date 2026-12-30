@@ -1,3 +1,4 @@
+#include "Localisation/LanguageFiles.h"
 #include "Objects/ObjectStringTable.h"
 #include "Config.h"
 #include "Localisation/Languages.h"
@@ -97,6 +98,14 @@ namespace OpenLoco::ObjectManager
         iter++;
         res.tableLength = std::distance(data.begin(), iter);
         const auto* chosenStr = [=]() {
+            const auto& header = getStringTableHeader(handle);
+            if (header.isVanilla() || header.getSourceGame() == SourceGame::openLoco)
+            {
+                if (const auto* translated = Localisation::getObjectString(header.getName(), index))
+                {
+                    return translated;
+                }
+            }
             if (targetStr != nullptr)
             {
                 return targetStr;

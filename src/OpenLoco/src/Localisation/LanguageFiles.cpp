@@ -12,7 +12,9 @@
 #include <OpenLoco/Platform/Platform.h>
 #include <OpenLoco/Utility/LookupTable.hpp>
 #include <cassert>
+#include <fstream>
 #include <iostream>
+#include <unordered_map>
 #include <stdexcept>
 #include <yaml-cpp/yaml.h>
 
@@ -118,7 +120,10 @@ namespace OpenLoco::Localisation
                     }
                     else
                     {
-                        Logging::error("{}", commands[1]);
+                        *out++ = static_cast<char>(ControlCodes::stringidStr);
+                        const auto id = static_cast<StringId>(std::atoi(commands[1].data()));
+                        std::memcpy(out, &id, sizeof(id));
+                        out += sizeof(id);
                     }
                 }
                 else if (commands[0] == "UINT16")
@@ -181,7 +186,10 @@ namespace OpenLoco::Localisation
                     }
                     else
                     {
-                        Logging::error("{}", commands[1]);
+                        *out++ = static_cast<char>(ControlCodes::stringidStr);
+                        const auto id = static_cast<StringId>(std::atoi(commands[1].data()));
+                        std::memcpy(out, &id, sizeof(id));
+                        out += sizeof(id);
                     }
                 }
                 else if (commands[0] == "MOVE_X")
@@ -228,16 +236,54 @@ namespace OpenLoco::Localisation
         return str;
     }
 
+    // Keep object translations in the same owner arena as regular language
+    // strings. The original object StringIds and save references stay intact.
+    static std::unordered_map<std::string, std::vector<const char*>> _objectStrings;
+
+    const char* getObjectString(std::string_view name, uint8_t index)
+    {
+        const auto it = _objectStrings.find(std::string(name.substr(0, name.find_last_not_of(' ') + 1)));
+        if (it == _objectStrings.end() || index >= it->second.size())
+        {
+            return nullptr;
+        }
+        return it->second[index];
+    }
+
     static bool loadLanguageStringTable(const fs::path& languageFile)
     {
         try
         {
-            YAML::Node node = YAML::LoadFile(languageFile.string());
-            node = node["strings"];
+            std::ifstream stream(languageFile);
+            const auto document = YAML::Load(stream);
+            for (const auto& entry : document["objects"])
+            {
+                auto& strings = _objectStrings[entry.first.as<std::string>()];
+                for (const auto& item : entry.second)
+                {
+                    if (item.IsNull())
+                    {
+                        strings.push_back(nullptr);
+                        continue;
+                    }
+                    const auto value = item.as<std::string>();
+                    _stringsOwner.emplace_back(readString(value.data(), value.size()));
+                    strings.push_back(_stringsOwner.back().get());
+                }
+            }
+            const auto node = document["strings"];
+            if (!node.IsMap())
+            {
+                return false;
+            }
 
             for (YAML::const_iterator it = node.begin(); it != node.end(); ++it)
             {
                 int id = it->first.as<int>();
+                if (id < 0 || id >= 0x2000)
+                {
+                    return false;
+                }
                 std::string new_string = it->second.as<std::string>();
                 _stringsOwner.emplace_back(readString(new_string.data(), new_string.length()));
                 char* processedString = _stringsOwner.back().get();
@@ -260,6 +306,7 @@ namespace OpenLoco::Localisation
 
     void loadLanguageFile()
     {
+        _objectStrings.clear();
         // First, load en-GB for fallback strings.
         fs::path languageDir = Environment::getPath(Environment::PathId::languageFiles);
         fs::path languageFile = languageDir / "en-GB.yml";
@@ -285,6 +332,7 @@ namespace OpenLoco::Localisation
 
     void unloadLanguageFile()
     {
+        _objectStrings.clear();
         _stringsOwner.clear();
     }
 }

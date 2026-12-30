@@ -48,6 +48,7 @@ namespace OpenLoco::Ui::Windows::Options
     static void tabOnMouseUp(Window& self, WidgetIndex_t wi);
     static void disableTabsByCurrentScene(Window& self);
     static void setPreferredCurrencyNameBuffer();
+    static void prepareObjectSelectionList();
 
     std::vector<ObjectManager::SelectedObjectsFlags> _objectListSelection; // 0x011364A0
 
@@ -1691,7 +1692,7 @@ namespace OpenLoco::Ui::Windows::Options
             uint8_t numLanguages = static_cast<uint8_t>(lds.size());
 
             auto& dropdown = self.widgets[widx::language];
-            Dropdown::show(self.x + dropdown.left, self.y + dropdown.top, dropdown.width() - 4, dropdown.height(), self.getColour(WindowColour::secondary), numLanguages - 1, 0x80);
+            Dropdown::show(self.x + dropdown.left, self.y + dropdown.top, dropdown.width() - 4, dropdown.height(), self.getColour(WindowColour::secondary), numLanguages - 1, 13, 0xC0);
 
             std::string& current_language = Config::get().language;
 
@@ -1720,8 +1721,15 @@ namespace OpenLoco::Ui::Windows::Options
             Config::get().language = ld.locale;
             Config::write();
             Localisation::loadLanguageFile();
+            ObjectManager::loadIndex();
             // Reloading the objects will force objects to load the new language
             ObjectManager::reloadAll();
+            prepareObjectSelectionList();
+            setPreferredCurrencyNameBuffer();
+            if (!SceneManager::isTitleMode() && !SceneManager::isEditorMode())
+            {
+                Scenario::refreshScenarioText();
+            }
             Gfx::invalidateScreen();
 
             // Rebuild the scenario index to use the new language.

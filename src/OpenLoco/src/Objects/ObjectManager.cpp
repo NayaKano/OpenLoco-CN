@@ -128,6 +128,12 @@ namespace OpenLoco::ObjectManager
     static bool _isTemporaryObject = false;
     // 0x0050D15C
     static Object* _temporaryObject = nullptr;
+    static ObjectHeader _temporaryHeader{};
+
+    const ObjectHeader& getStringTableHeader(const LoadedObjectHandle& handle)
+    {
+        return isTemporaryObjectLoad() ? _temporaryHeader : getHeader(handle);
+    }
 
     static ObjectRepositoryItem& getRepositoryItem(ObjectType type)
     {
@@ -495,6 +501,7 @@ namespace OpenLoco::ObjectManager
         const uint32_t oldNumImages = getTotalNumImages();
         setTotalNumImages(Gfx::G1ExpectedCount::kDisc);
 
+        _temporaryHeader = preLoadObj->header;
         _temporaryObject = preLoadObj->object;
         _isTemporaryObject = true;
 

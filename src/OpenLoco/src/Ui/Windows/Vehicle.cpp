@@ -368,7 +368,10 @@ namespace OpenLoco::Ui::Windows::Vehicle
         }
 
         constexpr uint64_t holdableWidgets = 0;
-        constexpr auto lineHeight = 10;
+        static int16_t getOrderLineHeight()
+        {
+            return Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
+        }
 
         static constexpr auto widgets = makeWidgets(
             Common::makeCommonWidgets(265, 189, StringIds::title_vehicle_route),
@@ -2759,7 +2762,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                     tr.drawStringLeft(pos, Colour::black, StringIds::last_income_on_date, args);
                 }
 
-                pos.y += 10;
+                pos.y += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
                 for (int i = 0; i < 4; i++)
                 {
                     auto cargoType = veh1->lastIncome.cargoTypes[i];
@@ -2784,15 +2787,14 @@ namespace OpenLoco::Ui::Windows::Vehicle
                     tr.drawStringLeftWrapped(pos, self.width - 12, Colour::black, StringIds::transported_blocks_in_days, args);
                     pos.x -= 4;
 
-                    // TODO: fix function to take pointer to offset
-                    pos.y += 12;
+                    pos.y += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold) + 2;
                 }
             }
             else
             {
                 // Last income: N/A"
                 tr.drawStringLeft(pos, Colour::black, StringIds::last_income_na);
-                pos.y += 10;
+                pos.y += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
             }
 
             pos.y += 5;
@@ -2803,7 +2805,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 FormatArguments args{};
                 args.push(head->lastAverageSpeed);
                 tr.drawStringLeft(pos, Colour::black, StringIds::last_journey_average_speed, args);
-                pos.y += 10 + 5;
+                pos.y += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold) + 5;
             }
 
             {
@@ -2811,7 +2813,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 FormatArguments args{};
                 args.push(head->calculateRunningCost());
                 tr.drawStringLeft(pos, Colour::black, StringIds::vehicle_monthly_running_cost, args);
-                pos.y += 10;
+                pos.y += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
             }
 
             {
@@ -2820,7 +2822,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 auto monthlyProfit = (train.veh2->totalRecentProfit()) / 4;
                 args.push(monthlyProfit);
                 tr.drawStringLeft(pos, Colour::black, StringIds::vehicle_monthly_profit, args);
-                pos.y += 10 + 5;
+                pos.y += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold) + 5;
             }
 
             {
@@ -3664,10 +3666,10 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 return;
             }
             auto table = getOrderTable(head);
-            scrollHeight = lineHeight * std::distance(table.begin(), table.end());
+            scrollHeight = getOrderLineHeight() * std::distance(table.begin(), table.end());
 
             // Space for the 'end of orders' item
-            scrollHeight += lineHeight;
+            scrollHeight += getOrderLineHeight();
         }
 
         static void scrollMouseDown(Window& self, [[maybe_unused]] const int16_t x, const int16_t y, [[maybe_unused]] const uint8_t scrollIndex)
@@ -3677,7 +3679,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             {
                 return;
             }
-            int16_t item = y / lineHeight;
+            int16_t item = y / getOrderLineHeight();
             Vehicles::Order* selectedOrder = getOrderTable(head).atIndex(item);
             if (selectedOrder == nullptr)
             {
@@ -3769,7 +3771,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
         static void scrollMouseOver(Window& self, [[maybe_unused]] const int16_t x, const int16_t y, [[maybe_unused]] const uint8_t scrollIndex)
         {
             self.flags &= ~WindowFlags::notScrollView;
-            auto item = y / lineHeight;
+            auto item = y / getOrderLineHeight();
             if (self.rowHover != item)
             {
                 self.rowHover = item;
@@ -4047,17 +4049,17 @@ namespace OpenLoco::Ui::Windows::Vehicle
             int16_t orderNumber = 1;
             for (auto& order : getOrderTable(head))
             {
-                int16_t y = rowNum * lineHeight;
+                int16_t y = rowNum * getOrderLineHeight();
                 auto strFormat = StringIds::black_stringid;
                 if (self.orderTableIndex == rowNum)
                 {
-                    drawingCtx.fillRect(0, y, self.width, y + 9, PaletteIndex::black0, Gfx::RectFlags::none);
+                    drawingCtx.fillRect(0, y, self.width, y + getOrderLineHeight() - 1, PaletteIndex::black0, Gfx::RectFlags::none);
                     strFormat = StringIds::white_stringid;
                 }
                 if (self.rowHover == rowNum)
                 {
                     strFormat = StringIds::wcolour2_stringid;
-                    drawingCtx.fillRect(0, y, self.width, y + 9, enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
+                    drawingCtx.fillRect(0, y, self.width, y + getOrderLineHeight() - 1, enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
                 }
 
                 FormatArguments args{};
@@ -4096,17 +4098,17 @@ namespace OpenLoco::Ui::Windows::Vehicle
             }
 
             // Output the end of orders
-            Ui::Point loc = { 8, static_cast<int16_t>(rowNum * lineHeight) };
+            Ui::Point loc = { 8, static_cast<int16_t>(rowNum * getOrderLineHeight()) };
             auto strFormat = StringIds::black_stringid;
             if (self.orderTableIndex == rowNum)
             {
-                drawingCtx.fillRect(0, loc.y, self.width, loc.y + lineHeight, PaletteIndex::black0, Gfx::RectFlags::none);
+                drawingCtx.fillRect(0, loc.y, self.width, loc.y + getOrderLineHeight() - 1, PaletteIndex::black0, Gfx::RectFlags::none);
                 strFormat = StringIds::white_stringid;
             }
             if (self.rowHover == rowNum)
             {
                 strFormat = StringIds::wcolour2_stringid;
-                drawingCtx.fillRect(0, loc.y, self.width, loc.y + lineHeight, enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
+                drawingCtx.fillRect(0, loc.y, self.width, loc.y + getOrderLineHeight() - 1, enumValue(ExtColour::unk30), Gfx::RectFlags::transparent);
             }
 
             loc.y -= 1;

@@ -7,6 +7,7 @@
 #include "Graphics/RenderTarget.h"
 #include "Graphics/TextRenderer.h"
 #include "Localisation/FormatArguments.hpp"
+#include "Localisation/Formatting.h"
 #include "Localisation/StringIds.h"
 #include "Logging.h"
 #include "Objects/ObjectIndex.h"
@@ -254,7 +255,7 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
         // Scenario name
         {
             auto str = StringManager::getBufferString(StringIds::buffer_2039);
-            strncpy(str, scenarioInfo->scenarioName, std::size(scenarioInfo->scenarioName));
+            StringManager::locoStrcpyS(str, 512, scenarioInfo->scenarioName, std::size(scenarioInfo->scenarioName));
 
             FormatArguments args{};
             args.push(StringIds::buffer_2039);
@@ -322,7 +323,7 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
 
             // Description
             auto str = StringManager::getBufferString(StringIds::buffer_2039);
-            strncpy(str, scenarioInfo->description, std::size(scenarioInfo->description));
+            StringManager::locoStrcpyS(str, 512, scenarioInfo->description, std::size(scenarioInfo->description));
 
             FormatArguments args{};
             args.push(StringIds::buffer_2039);
@@ -336,9 +337,9 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
 
             // Challenge text
             str = StringManager::getBufferString(StringIds::buffer_1250);
-            strncpy(str, scenarioInfo->objective, std::size(scenarioInfo->objective));
+            StringManager::locoStrcpyS(str, 512, scenarioInfo->objective, std::size(scenarioInfo->objective));
 
-            y += 10;
+            y += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
             args = FormatArguments();
             args.push(StringIds::buffer_1250);
 
@@ -353,7 +354,7 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
             tr.drawStringLeft(Point(x, y), Colour::black, StringIds::challenge_start_date, args);
 
             // Competing companies
-            y += 10;
+            y += Gfx::TextRenderer::getLineHeight(Gfx::Font::medium_bold);
             args = FormatArguments();
             args.push<uint16_t>(scenarioInfo->numCompetingCompanies);
             StringId competitionStringId = scenarioInfo->numCompetingCompanies == 0 ? StringIds::challenge_competing_companies_none : StringIds::challenge_competing_companies_up_to;
@@ -416,7 +417,7 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
             // Scenario name
             {
                 auto str = StringManager::getBufferString(StringIds::buffer_2039);
-                strncpy(str, scenarioInfo->scenarioName, std::size(scenarioInfo->scenarioName));
+                StringManager::locoStrcpyS(str, 512, scenarioInfo->scenarioName, std::size(scenarioInfo->scenarioName));
 
                 FormatArguments args{};
                 args.push(StringIds::buffer_2039);
@@ -438,7 +439,7 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
             // 'Completed by' info
             {
                 auto str = StringManager::getBufferString(StringIds::buffer_2039);
-                strncpy(str, scenarioInfo->highscoreName, std::size(scenarioInfo->highscoreName));
+                StringManager::locoStrcpyS(str, 512, scenarioInfo->highscoreName, std::size(scenarioInfo->highscoreName));
 
                 FormatArguments args{};
                 args.push(StringIds::completed_by_name_in_years_months);
