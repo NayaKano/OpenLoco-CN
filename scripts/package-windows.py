@@ -124,10 +124,9 @@ def main():
     files = {}
     for binary in ("OpenLoco.exe", "OpenAL32.dll"):
         files[binary] = clean_pe(build / "Release" / binary, ROOT.parent)
-    for name in ("LICENSE", "CONTRIBUTORS.md", "README.md", "README.en.md", "RELEASE_NOTES.md",
-                 "THIRD_PARTY.md", "licenses/OpenGraphics.txt", "docs/BUILD.md", "docs/UPSTREAM.md",
-                 "docs/images/regional.png", "docs/images/keys.png", "docs/images/finance.png"):
+    for name in ("LICENSE", "README.md", "licenses/README.md", "licenses/OpenGraphics.txt"):
         files[name] = (ROOT / name).read_bytes()
+    files["licenses/CONTRIBUTORS.md"] = (ROOT / "CONTRIBUTORS.md").read_bytes()
     for lib in LICENSES:
         files["licenses/" + lib + ".txt"] = (build / "vcpkg_installed/x64-windows-cn/share" / lib / "copyright").read_bytes()
     files["licenses/sfl.txt"] = (build / "_deps/sfl-src/LICENSE.txt").read_bytes()

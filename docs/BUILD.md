@@ -1,9 +1,9 @@
 # Windows x64 build
 
-Use Windows x64, Visual Studio 2022 with Desktop development with C++ and v143, a recent CMake (3.26 or newer recommended), Git, Python 3.10+ and PyYAML. Build in a new working directory with sibling source, build and vcpkg folders. Run these commands from PowerShell.
+Install Visual Studio 2022 with Desktop development with C++ (v143), CMake, Git and Python 3.10+. Open PowerShell in an empty directory.
 
 ```powershell
-git clone --branch v26.12.1 https://github.com/NayaKano/OpenLoco-CN.git source
+git clone https://github.com/NayaKano/OpenLoco-CN.git source
 git clone https://github.com/microsoft/vcpkg.git vcpkg
 git -C vcpkg checkout 2fb57e1c4738d4b4484d2234c886caf006612222
 .\vcpkg\bootstrap-vcpkg.bat -disableMetrics
@@ -18,9 +18,9 @@ python -m pip install PyYAML
 python source/scripts/check-zh.py
 ```
 
-Stop on errors. CMake fetches sfl 2.2.1 and [OpenGraphics 0.1.13](https://github.com/OpenLoco/OpenGraphics/releases/tag/v0.1.13). The object archive is pinned by SHA-256. The overlay triplet builds a replaceable OpenAL Soft DLL. A build made from the release tag can show a different short Git revision than the packaged binary. The binary was compiled at `7dd32ac`. Subsequent commits in this release only add distribution tooling, documentation and validation records.
+CMake downloads sfl and [OpenGraphics](https://github.com/OpenLoco/OpenGraphics/releases/tag/v0.1.13). The 26.12.1 executable was built at `7dd32ac`. Use tag `v26.12.1` for the original packaging scripts.
 
-To run with a separate profile, install the original game and execute the following in the same PowerShell session.
+Once the original game is installed, you can start OpenLoco-CN with a separate profile.
 
 ```powershell
 $env:OPENLOCO_CN_USER_DIR = Join-Path $PWD 'test-profile'
@@ -29,12 +29,10 @@ $env:OPENLOCO_CN_USER_DIR = Join-Path $PWD 'test-profile'
 
 ## Packaging
 
-Use a clean build, a fresh output directory, a standard vcpkg downloads folder and an unmodified checkout of both repositories. The packaging script checks the source inputs for OpenAL Soft. If a shared binary cache skipped those downloads, rebuild the dependency from the pinned port with the vcpkg binary cache disabled for this build.
+Use a clean build and a new output directory. If the vcpkg cache skipped the OpenAL Soft source downloads, rebuild that port with the binary cache disabled.
 
 ```powershell
 python source/scripts/package-windows.py --build build --vcpkg vcpkg --output release
 ```
 
-The packager uses an allowlist. It compares every distributed object byte-for-byte with the pinned OpenGraphics ZIP, checks that interface language files match the source, includes runtime licenses and collects the OpenAL Soft source archive, recipe and patches. For unsigned binaries it removes local PDB paths and normalises build-root strings in read-only diagnostic data. It refuses signed binaries and never edits the build output. Validate the resulting archive from a new directory and profile before distributing it.
-
-For an independent release, inspect the complete source history, notices, file list, archive paths, PE metadata and any new screenshots. Test native Chinese input, language switching, panning, rotation, station construction, operating revenue, save and reload on Windows. Never distribute game data, personal profiles, local logs or installed fonts.
+The script verifies the language files and OpenGraphics objects, removes local paths from unsigned copies of the binaries and writes the Windows ZIP, OpenAL Soft source ZIP and SHA-256 checksums. Test the extracted game with a new profile before publishing.
