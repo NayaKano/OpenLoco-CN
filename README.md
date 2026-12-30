@@ -1,181 +1,45 @@
-# OpenLoco
-An open source re-implementation of Chris Sawyer's Locomotion. A construction and management simulation video game that simulates running a transport company.
+# OpenLoco-CN
 
----
+[English](README.en.md) · [Windows x64 下载](https://github.com/NayaKano/OpenLoco-CN/releases/latest) · [版本说明](RELEASE_NOTES.md) · [编译](docs/BUILD.md)
 
-![](https://user-images.githubusercontent.com/604665/55420349-1a2aea00-5577-11e9-87da-78fe5cdb09e1.png)
+这是 [OpenLoco](https://github.com/OpenLoco/OpenLoco) 的非官方中文增强分支。默认使用简体中文，保留英文和其他上游语言。需要自行安装 **Chris Sawyer’s Locomotion**。原版游戏、音乐和字体均不在发行包内。
 
-# Contents
-- 1 - [Introduction](#1-introduction)
-- 2 - [Downloading the game (pre-built)](#2-downloading-the-game-pre-built)
-- 3 - [Contributing](#3-contributing)
-- 4 - [Compiling the game](#4-compiling-the-game)
-  - 4.1 - [Building prerequisites](#41-building-prerequisites)
-  - 4.2 - [Compiling and running](#42-compiling-and-running)
-- 5 - [Licence](#5-licence)
-- 6 - [More information](#6-more-information)
+![区域与货币设置](docs/images/regional.png)
+![公交线路的客运收入](docs/images/finance.png)
 
----
+## 第一次运行
 
-### Build Status
-|             | Windows / Linux / MacOS | Download |
-|-------------|-----------------|----------|
-| **master**  | ![CI](https://github.com/OpenLoco/OpenLoco/workflows/CI/badge.svg) | [![GitHub release](https://img.shields.io/github/release/OpenLoco/OpenLoco.svg)](https://github.com/OpenLoco/OpenLoco/releases) |
+1. 从 [Steam](https://store.steampowered.com/app/356430/) 或 [GOG](https://www.gog.com/game/chris_sawyers_locomotion) 等合法渠道安装原版。已有安装可直接使用。
+2. 下载 [OpenLoco-CN-26.12.1-windows-x64.zip](https://github.com/NayaKano/OpenLoco-CN/releases/download/v26.12.1/OpenLoco-CN-26.12.1-windows-x64.zip)，将整个文件夹解压到独立目录。保留 `OpenLoco.exe`、`OpenAL32.dll` 和 `data` 的相对位置。GitHub 自动生成的 Source code 压缩包供开发者使用。
+3. 双击 `OpenLoco.exe`。程序会检查常见安装位置。若出现选择框，请选同时包含 `Data`、`ObjData` 和 `Scenarios` 的原版根目录，可用 `Data\g1.DAT` 确认。不要只选 Data 子目录。
+4. 点主菜单左侧的地球图标，选择“新手”里的“天气世界”。第一条公交线路可以在城镇的两段直路上分别放公交站，购买公交车，在线路页依次点两个站名，然后放车并点击红旗发车。
 
-### Chat
+如果中文出现方框，请在 Windows 的语言选项中安装简体中文字体并重启游戏。优先使用微软雅黑，缺字时查找其他系统字体。无需复制 `ch.dat`。字号可在“选项 → 显示 → 界面缩放”调整。进入“选项 → 区域”可切换 English (UK) 或 English (US)。
 
-Feel free to join our Discord server to talk about developing the game, or for help getting it to run.
+## 常用操作
 
-[![Discord](https://img.shields.io/discord/689445672390361176)](https://discord.gg/vEuNRHD)
+| 操作 | 默认键 |
+| --- | --- |
+| 上、左、下、右平移 | W、A、S、D 或方向键 |
+| 顺时针、逆时针旋转 | Enter、Shift + Enter |
+| 放大、缩小 | Page Down、Page Up 或滚轮 |
+| 水面、机场、车站列表、码头 | Shift + W、Shift + A、Shift + S、Shift + D |
+| 截图 | 左 Ctrl + S |
+| 保存 | 左上角磁盘菜单 → 保存游戏 |
 
+“选项 → 控制 → 自定义键位”可改键。命名框支持中文输入法、粘贴和按整字删除。姓名等字段保留原游戏字节上限，常用汉字占三个字节。模型代号、地名、人物名和曲名通常保留原文。
 
-# 1 Introduction
+![游戏中的缩放和旋转快捷键](docs/images/keys.png)
 
-**OpenLoco** is an open-source re-implementation of *Chris Sawyer's Locomotion* (CSL), the spiritual successor to Transport Tycoon. OpenLoco aims to improve the game similar to how [OpenTTD](https://openttd.org) improved *Transport Tycoon*, and [OpenRCT2](https://openrct2.io) improved *RollerCoaster Tycoon*.
+## 存档、升级与回退
 
-CSL was originally written in x86 assembly, building on top of the RollerCoaster Tycoon 2 engine. However, the engine has changed substantially enough that OpenLoco currently does not share its codebase with OpenRCT2.
+- 默认配置在 `%APPDATA%\OpenLoco-CN\openloco.yml`，存档和截图默认在同目录的 `save`、`screenshots`。可用绝对路径环境变量 `OPENLOCO_CN_USER_DIR` 指定独立配置目录。
+- 升级前退出游戏，备份整个配置目录和自选的存档目录。解压新版到新目录，保留旧版。迁移上游或旧中文分支存档时，先复制一份测试，另存新文件。自定义对象需自行安装。
+- 回退时退出新版，使用旧程序与备份配置、存档。中文扩展字符采用本分支的编码，其他版本可能无法正确显示。旧分支中已经存成问号的文本无法自动还原。
+- 程序未附加商业代码签名。可在下载目录执行 `Get-FileHash .\OpenLoco-CN-26.12.1-windows-x64.zip -Algorithm SHA256`，与同一版本的 [SHA256SUMS.txt](https://github.com/NayaKano/OpenLoco-CN/releases/download/v26.12.1/SHA256SUMS.txt) 比对。
 
-As of December 2025, we have completed reimplementing the game in C++. It is now our goal to get a solid multiplayer experience working in OpenLoco. It is also our goal to increase the map and vehicle limits. However, until creating a new save format (NSF), we are bound to the limits imposed by the CSL save format (SV5/SC5).
+## 来源与许可
 
----
+基于上游 [v26.12](https://github.com/OpenLoco/OpenLoco/releases/tag/v26.12) 之后的 [9ef2cd2](https://github.com/OpenLoco/OpenLoco/commit/9ef2cd2909b7eddf59701d6edda7e40af264449b)。本分支的 26.12.1 是独立版本号。源代码沿用 [MIT](LICENSE)，感谢 [OpenLoco 贡献者](CONTRIBUTORS.md)。游戏名称、商标和原版资源的权利归各自权利人。本项目与原开发商、发行商和上游团队没有官方关联。
 
-# 2 Downloading the game (pre-built)
-
-The latest releases can be [downloaded from GitHub](https://github.com/OpenLoco/OpenLoco/releases). Releases are currently provided for Windows, Linux and MacOS.
-For BSD distributions, we currently do not provide any builds. Please refer to the next section to compile the game manually. For macOS the builds are unsigned and unnotarized. This means that Gatekeeper may block them.
-
-Please note that OpenLoco requires the asset files of the original Chris Sawyer's Locomotion to play the game.
-It can be bought at e.g. [Steam](https://store.steampowered.com/app/356430/) or [GOG.com](https://www.gog.com/game/chris_sawyers_locomotion).
-
----
-
-# 3 Contributing
-
-We warmly welcome any contributions to the project, e.g. for C++ code (game implementation, bug fixes, features) or localisation (new translations).
-Please have a look at our [issues for newcomers](https://github.com/OpenLoco/OpenLoco/issues?q=is%3Aopen+label%3A%22good+first+issue%22%2C%22hacktoberfest%22).
-
-For code contributions, please stick to our [code style](https://github.com/OpenLoco/OpenLoco/wiki/Coding-Style).
-You can use `clang-format` to apply these guidelines automatically.
-
----
-
-# 4 Compiling the game
-
-If you would like to contribute code to OpenLoco, please follow the instructions below to get started compiling the game.
-
-If you just want to play the game, you can just [download the latest release](https://github.com/OpenLoco/OpenLoco/releases) from GitHub.
-Releases are provided for Windows (64 & 32-bit) / Linux (64-bit only) / MacOS (arm64 only).
-
-## 4.1 Building prerequisites
-
-The following libraries/dependencies are used:
-- [libpng](http://www.libpng.org/pub/png/libpng.html)
-- [libzip](https://libzip.org)
-- [OpenAL](https://www.openal.org/)
-- [SDL3](https://github.com/libsdl-org/SDL/releases)
-- [yaml-cpp](https://github.com/jbeder/yaml-cpp) (fetched during CMake generation)
-- [fmt](https://github.com/fmtlib/fmt) (fetched during CMake generation)
-- [sfl](https://github.com/slavenf/sfl-library) (fetched during CMake generation)
-- [breakpad](https://github.com/google/breakpad) (only required on Windows)
-- [tbb](https://www.intel.com/content/www/us/en/developer/tools/oneapi/onetbb.html) (only required if using libstdc++)
-- [gtest](https://github.com/google/googletest) (only required for building tests)
-
-### Windows
-- 10 / 11
-- [Visual Studio 2022](https://www.visualstudio.com/vs/community/)
-  - Desktop development with C++ (ensure MFC component is selected)
-  - Dependencies are managed with [vcpkg](https://github.com/Microsoft/vcpkg)
-
-### Linux
-- cmake 3.22+
-- make or ninja
-- If building x86-32 then 32-bit versions of the libraries mentioned above
-- Dependencies can optionally be managed by vcpkg
-
-### MacOS
-- cmake 3.22+
-- make or ninja
-- Libraries mentioned above installed to standard paths using e.g. Homebrew
-- Dependencies can optionally be managed by vcpkg
-
----
-
-## 4.2 Compiling and running
-
-### Windows:
-
-1. Check out the repository. This can be done using [GitHub Desktop](https://desktop.github.com) or [other tools](https://help.github.com/articles/which-remote-url-should-i-use).
-2. With VS 2022 use the "Open a local folder" option to start the project file generation. This may take some time as it downloads dependencies.
-3. After successful generation of the project files open "build/windows/openloco.sln".
-4. Select a config Debug or Release and run Build -> Build Solution.
-4. Run the game from "build/windows/<config>/OpenLoco.exe" or within VS.
-
-Alternatively using CMake use the following commands.
-
-1. Run `cmake --preset windows`
-2. Run `cmake --build --preset windows-release`
-
-### Linux:
-
-The standard CMake build procedure is to install the required libraries, then:
-```
-cmake --preset posix
-cmake --build --preset posix-release
-```
-
-Note: If building x86-32 installing some packages can be problematic. To work around this, you can use [our Docker images](https://github.com/OpenLoco/openloco-docker-build) for compilation.
-    
-Note: Due to issues with distro yaml-cpp packages, its source release is downloaded during CMake generation.
-
-### MacOS
-
-The standard CMake build procedure is to install the required libraries, then:
-```
-cmake --preset posix
-cmake --build --preset posix-release
-```
-
-Note: Only arm64 builds have been tested.
-
----
-
-## 4.3 Code quality tooling
-
-### clang-format
-
-Formatting is enforced in CI using `clang-format` and the repository's `.clang-format`. To check
-your changes locally:
-
-```
-scripts/check-code-formatting.sh
-```
-
-### clang-tidy
-
-`clang-tidy` checks are configured in `.clang-tidy`. Diagnostics fail CI, so only add checks once
-the codebase is clean of them.
-
-Running clang-tidy needs a compilation database. It is produced automatically by Makefile and Ninja
-generators (the project sets `CMAKE_EXPORT_COMPILE_COMMANDS`); with the Visual Studio generator
-configure a Ninja build directory instead. Once `compile_commands.json` exists, run:
-
-```
-find src -name '*.cpp' -exec clang-tidy -p build --quiet {} +
-```
-
-Use `--fix` to apply suggested fixes.
-
----
-
-# 5 Licence
-**OpenLoco** is licensed under the MIT License.
-
----
-
-# 6 More information
-- [OpenLoco Official Website](https://openloco.io)
-- [OpenLoco Wiki](https://github.com/OpenLoco/OpenLoco/wiki)
-- [GitHub](https://github.com/OpenLoco/OpenLoco)
-- [Discord](https://discord.com/invite/vEuNRHD)
-- [Locomotion subreddit](https://www.reddit.com/r/locomotion/)
-- [TT-Forums](https://www.tt-forums.net/viewforum.php?f=52)
+[第三方许可](THIRD_PARTY.md) · [可独立复审的改动](docs/UPSTREAM.md) · [测试范围](https://github.com/NayaKano/OpenLoco-CN/blob/main/docs/QA.md)
