@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL_dialog.h>
 #include <SDL3/SDL_events.h>
+#include <atomic>
 #include <thread>
 
 namespace OpenLoco::Platform
@@ -19,7 +20,7 @@ namespace OpenLoco::Platform
         struct userdata_t
         {
             fs::path dir;
-            int status = inprogress;
+            std::atomic<int> status{ inprogress };
         } data;
 
         auto callback = [](void* userdata, const char* const* filelist, int) {
@@ -36,7 +37,7 @@ namespace OpenLoco::Platform
                 return;
             }
 
-            d->dir = filelist[0];
+            d->dir = fs::u8path(filelist[0]);
             d->status = ok;
         };
 
