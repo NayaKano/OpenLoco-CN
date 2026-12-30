@@ -24,6 +24,7 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <utility>
 
 using namespace OpenLoco::Ui;
 using namespace OpenLoco::GameCommands;
@@ -45,6 +46,7 @@ namespace OpenLoco::Input
     static void loc_4BED79();
 
     static KeyModifier _keyModifier;
+    static Ui::Point _pendingPan{};
     static std::string _cheatBuffer; // 0x0011364A5
     static std::array<Key, 64> _keyQueue;
     static uint32_t _keyQueueReadIndex;
@@ -274,6 +276,20 @@ namespace OpenLoco::Input
         const auto& binding = Shortcuts::getBinding(sc);
         if (binding.keyCode == keyCode && binding.modifiers == (modifiers & ~KeyModifier::cheat))
         {
+            // A short tap may already have been released by the next keyboard poll.
+            // Continuous scrolling uses the polled state and ignores auto-repeat.
+            const auto scan = SDL_GetScancodeFromKey(keyCode, nullptr);
+            if (scan != SDL_SCANCODE_UNKNOWN && !_keyboardState[scan])
+            {
+                switch (sc)
+                {
+                    case Shortcut::scrollMapLeft: _pendingPan.x = -1; break;
+                    case Shortcut::scrollMapRight: _pendingPan.x = 1; break;
+                    case Shortcut::scrollMapUp: _pendingPan.y = -1; break;
+                    case Shortcut::scrollMapDown: _pendingPan.y = 1; break;
+                    default: break;
+                }
+            }
             ShortcutManager::execute(sc);
             return true;
         }
@@ -553,6 +569,7 @@ namespace OpenLoco::Input
 
     static void keyScroll()
     {
+        const auto tap = std::exchange(_pendingPan, Ui::Point{});
         if (Tutorial::state() != Tutorial::State::none)
         {
             return;
@@ -572,22 +589,22 @@ namespace OpenLoco::Input
 
         Ui::Point delta = { 0, 0 };
 
-        if (_keyboardState[SDL_SCANCODE_LEFT] || isPanKeyDown(Shortcut::scrollMapLeft))
+        if (tap.x < 0 || _keyboardState[SDL_SCANCODE_LEFT] || isPanKeyDown(Shortcut::scrollMapLeft))
         {
             delta.x -= Config::get().edgeScrollingSpeed;
         }
 
-        if (_keyboardState[SDL_SCANCODE_UP] || isPanKeyDown(Shortcut::scrollMapUp))
+        if (tap.y < 0 || _keyboardState[SDL_SCANCODE_UP] || isPanKeyDown(Shortcut::scrollMapUp))
         {
             delta.y -= Config::get().edgeScrollingSpeed;
         }
 
-        if (_keyboardState[SDL_SCANCODE_DOWN] || isPanKeyDown(Shortcut::scrollMapDown))
+        if (tap.y > 0 || _keyboardState[SDL_SCANCODE_DOWN] || isPanKeyDown(Shortcut::scrollMapDown))
         {
             delta.y += Config::get().edgeScrollingSpeed;
         }
 
-        if (_keyboardState[SDL_SCANCODE_RIGHT] || isPanKeyDown(Shortcut::scrollMapRight))
+        if (tap.x > 0 || _keyboardState[SDL_SCANCODE_RIGHT] || isPanKeyDown(Shortcut::scrollMapRight))
         {
             delta.x += Config::get().edgeScrollingSpeed;
         }
@@ -617,8 +634,8 @@ namespace OpenLoco::Input
         }
 
         const auto frameScale = getInputFrameTime() / Engine::UpdateRateInMs;
-        const auto scrollX = viewport->zoom.applyTo(delta.x) * frameScale + _keyScrollRemainderX;
-        const auto scrollY = viewport->zoom.applyTo(delta.y) * frameScale + _keyScrollRemainderY;
+        const auto scrollX = viewport->zoom.applyTo(delta.x) * (tap.x ? 1.0f : frameScale) + _keyScrollRemainderX;
+        const auto scrollY = viewport->zoom.applyTo(delta.y) * (tap.y ? 1.0f : frameScale) + _keyScrollRemainderY;
         const auto stepX = static_cast<int32_t>(scrollX);
         const auto stepY = static_cast<int32_t>(scrollY);
         _keyScrollRemainderX = scrollX - stepX;
