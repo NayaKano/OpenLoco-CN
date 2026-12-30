@@ -4,7 +4,7 @@
 
 // clang-format off
 
-#define OPENLOCO_NAME "OpenLoco"
+#define OPENLOCO_NAME "OpenLoco-CN 26.12.1"
 
 #if defined(__amd64__) || defined(_M_AMD64)
     #define OPENLOCO_ARCHITECTURE "x86-64"
