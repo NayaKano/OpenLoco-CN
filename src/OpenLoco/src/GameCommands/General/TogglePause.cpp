@@ -1,0 +1,36 @@
+#include "GameCommands/General/TogglePause.h"
+#include "Audio/Audio.h"
+#include "GameCommands/GameCommands.h"
+#include "SceneManager.h"
+#include "Ui/WindowManager.h"
+#include "Ui/WindowType.h"
+
+namespace OpenLoco::GameCommands
+{
+    // 0x00431E32
+    static uint32_t togglePause(Flags flags)
+    {
+        if (!hasFlags(flags, Flags::apply))
+        {
+            return 0;
+        }
+
+        Ui::WindowManager::invalidate(Ui::WindowType::timePanel);
+
+        if ((SceneManager::getPauseFlags() & PauseFlags::player) != PauseFlags::none)
+        {
+            SceneManager::unsetPauseFlag(PauseFlags::player);
+        }
+        else
+        {
+            SceneManager::setPauseFlag(PauseFlags::player);
+        }
+
+        return 0;
+    }
+
+    void togglePause(registers& regs, const Flags flags)
+    {
+        regs.ebx = togglePause(flags);
+    }
+}
