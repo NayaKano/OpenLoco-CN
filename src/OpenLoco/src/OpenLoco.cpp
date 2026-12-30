@@ -1,0 +1,470 @@
+#include "Scenario/Scenario.h"
+#include <algorithm>
+#include <cassert>
+#include <chrono>
+#include <cstring>
+#include <iostream>
+#include <string>
+#include <thread>
+
+#ifdef _WIN32
+// timeGetTime is unavailable if we use lean and mean
+// #define WIN32_LEAN_AND_MEAN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <objbase.h>
+#include <windows.h>
+
+// `small` is used as a type in `windows.h`
+#undef small
+#endif
+
+#include "Audio/Audio.h"
+#include "Config.h"
+#include "Entities/EntityManager.h"
+#include "Entities/EntityTweener.h"
+#include "Environment.h"
+#include "GameCommands/GameCommands.h"
+#include "Graphics/Colour.h"
+#include "Graphics/Gfx.h"
+#include "Gui.h"
+#include "Input.h"
+#include "Input/Shortcuts.h"
+#include "Localisation/Formatting.h"
+#include "Localisation/LanguageFiles.h"
+#include "Localisation/Languages.h"
+#include "Localisation/StringIds.h"
+#include "Logging.h"
+#include "Map/TileManager.h"
+#include "MessageManager.h"
+#include "MultiPlayer.h"
+#include "Network/Network.h"
+#include "Objects/ObjectIndex.h"
+#include "Objects/ObjectManager.h"
+#include "OpenLoco.h"
+#include "Scenario/ScenarioManager.h"
+#include "SceneManager.h"
+#include "Scenes/BootScene.h"
+#include "Scenes/GameScene.h"
+#include "Tutorial.h"
+#include "Ui.h"
+#include "Ui/ProgressBar.h"
+#include "Ui/ToolTip.h"
+#include "Ui/WindowManager.h"
+#include "Vehicles/Vehicle.h"
+#include "ViewportManager.h"
+#include "World/CompanyManager.h"
+#include <OpenLoco/Core/Numerics.hpp>
+#include <OpenLoco/Platform/Crash.h>
+#include <OpenLoco/Platform/Platform.h>
+#include <OpenLoco/Version.hpp>
+
+using namespace OpenLoco::Ui;
+using namespace OpenLoco::Input;
+using namespace OpenLoco::Diagnostics;
+
+namespace OpenLoco
+{
+    using Clock = std::chrono::high_resolution_clock;
+    using Timepoint = Clock::time_point;
+
+    static double _accumulator = 0.0;
+    static double _gameAccumulator = 0.0;
+    static Timepoint _lastUpdate = Clock::now();
+    static CrashHandler::Handle _exHandler = nullptr;
+
+    static uint32_t _time_since_last_tick; // 0x0050C19C
+    static uint32_t _last_tick_time;       // 0x0050C19E
+
+    static uint32_t _pendingInputTime;
+    static uint32_t _pendingInputTicks;
+    static uint16_t _inputTimeDelta;
+    static uint32_t _inputTickDelta;
+    static float _inputFrameTime;
+    static Timepoint _lastInputUpdate = Clock::now();
+
+    // 0x004BE621
+    [[noreturn]] void exitWithError(StringId titleStringId, StringId messageStringId)
+    {
+        char titleBuffer[256] = { 0 };
+        char messageBuffer[256] = { 0 };
+        StringManager::formatString(titleBuffer, 255, titleStringId);
+        StringManager::formatString(messageBuffer, 255, messageStringId);
+        Ui::showMessageBox(titleBuffer, messageBuffer);
+
+        exitCleanly();
+    }
+
+    // 0x004BE65E
+    [[noreturn]] void exitCleanly()
+    {
+        Audio::close();
+        Audio::disposeDSound();
+        Ui::disposeCursors();
+        Localisation::unloadLanguageFile();
+
+        OpenLoco::Gfx::disposeDrawingEngine();
+
+        auto tempFilePath = Environment::getPathNoWarning(Environment::PathId::_1tmp);
+        if (fs::exists(tempFilePath))
+        {
+            auto path8 = tempFilePath.u8string();
+            Logging::info("Removing temp file '{}'", path8.c_str());
+            fs::remove(tempFilePath);
+        }
+        CrashHandler::shutdown(_exHandler);
+
+        // Logging should be the last before terminating.
+        Logging::shutdown();
+
+        // SDL_Quit();
+        exit(0);
+    }
+
+    // 0x00441400
+    static void startupChecks()
+    {
+        const auto& config = Config::get();
+        if (!config.allowMultipleInstances && !Platform::lockSingleInstance())
+        {
+            exitWithError(StringIds::game_init_failure, StringIds::openloco_already_running);
+        }
+
+        // Originally the game would check that all the game
+        // files exist are some have the correct checksum. We
+        // do not need to do this anymore, the game should work
+        // with g1 alone and some objects?
+    }
+
+    // 0x004C57C0
+    void resetSubsystems()
+    {
+        Ui::Windows::MapToolTip::reset();
+
+        Colours::initColourMap();
+        Ui::WindowManager::init();
+        Ui::ViewportManager::init();
+
+        Input::init();
+        Input::initMouse();
+
+        // tooltip-related
+        Ui::ToolTip::set_52336E(false);
+
+        Ui::Windows::TextInput::cancel();
+
+        // TODO Move this to a more generic, initialise game state function when
+        //      we have one hooked / implemented.
+        Scenes::GameScene::autosaveReset();
+    }
+
+    void initialise()
+    {
+        _last_tick_time = Platform::getTime();
+
+        std::srand(std::time(nullptr));
+
+        // Do this first since some shutdown logic might otherwise read bad data.
+        EntityManager::reset();
+
+        Localisation::enumerateLanguages();
+        Localisation::loadLanguageFile();
+
+        startupChecks();
+
+        Input::Shortcuts::initialize();
+        World::TileManager::allocateMapElements();
+
+        Gfx::loadG1();
+        Gfx::initialise();
+
+        Ui::initialise();
+        resetSubsystems();
+        Gui::init();
+
+        MessageManager::reset();
+        Scenario::reset();
+
+        ObjectManager::loadIndex();
+        ScenarioManager::loadIndex();
+    }
+
+    // The remainder of a tick is abandoned when a scene transition was requested, the game
+    // state it was operating on has been replaced by that point.
+    static void applyPendingScene()
+    {
+        if (!SceneManager::applySceneTransition())
+        {
+            return;
+        }
+
+        EntityTweener::reset();
+    }
+
+    static double getGameSpeedFactor()
+    {
+        if (SceneManager::isPaused())
+        {
+            return 0.0;
+        }
+
+        if (SceneManager::isNetworked() || SceneManager::getGameSpeed() == GameSpeed::Normal)
+        {
+            return 1.0;
+        }
+
+        if (SceneManager::getGameSpeed() == GameSpeed::FastForward)
+        {
+            return 3.0;
+        }
+
+        return 9.0;
+    }
+
+    static void tickNetwork()
+    {
+        // Network messages are handled outside of the scenes, they can request a scene transition.
+        Network::tick();
+        applyPendingScene();
+    }
+
+    static void tickGame()
+    {
+        GameCommands::resetCommandNestLevel();
+        SceneManager::tick();
+        applyPendingScene();
+    }
+
+    // 0x0046A794
+    static void tickInterface()
+    {
+        _time_since_last_tick = Engine::UpdateRateInMs;
+        _last_tick_time = Platform::getTime();
+
+        if (Tutorial::state() != Tutorial::State::none)
+        {
+            _time_since_last_tick = 31;
+        }
+
+        _pendingInputTime += _time_since_last_tick;
+        _pendingInputTicks++;
+
+        if (Tutorial::state() == Tutorial::State::standby && SceneManager::isPlayMode())
+        {
+            Tutorial::start();
+        }
+
+        GameCommands::resetCommandNestLevel();
+        Ui::tick();
+
+        // Original called 0x00440DEC here which handled legacy cmd line options
+        // like installing scenarios and handling multiplayer.
+
+        Ui::WindowManager::setVehiclePreviewRotationFrame(Ui::WindowManager::getVehiclePreviewRotationFrame() + 1);
+        SceneManager::setSceneAge(std::min(0xFFFF, (int32_t)SceneManager::getSceneAge() + 1));
+
+        SceneManager::tickInterface();
+        applyPendingScene();
+    }
+
+    static void tickAudio()
+    {
+        Audio::tick();
+    }
+
+    static void tickWait()
+    {
+        // Idle loop for a 40 FPS
+        do
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        } while (Platform::getTime() - _last_tick_time < Engine::UpdateRateInMs);
+    }
+
+    bool promptTickLoop(const std::function<bool()>& tickAction)
+    {
+        while (true)
+        {
+            _last_tick_time = Platform::getTime();
+            _time_since_last_tick = 31;
+            _inputTimeDelta = static_cast<uint16_t>(_time_since_last_tick);
+            _inputTickDelta = 1;
+            _inputFrameTime = static_cast<float>(_time_since_last_tick);
+            _lastInputUpdate = Clock::now();
+            if (!Input::processMessages())
+            {
+                return false;
+            }
+            if (!tickAction())
+            {
+                break;
+            }
+            Ui::render();
+            tickWait();
+        }
+        return true;
+    }
+
+    static void updateInput()
+    {
+        const auto now = Clock::now();
+        const auto frameTime = std::chrono::duration<float, std::milli>(now - _lastInputUpdate).count();
+        _lastInputUpdate = now;
+        _inputFrameTime = std::min(frameTime, static_cast<float>(Engine::MaxTimeDeltaMs));
+
+        _inputTimeDelta = static_cast<uint16_t>(std::min(_pendingInputTime, Engine::MaxTimeDeltaMs));
+        _inputTickDelta = _pendingInputTicks;
+        _pendingInputTime = 0;
+        _pendingInputTicks = 0;
+
+        Input::handleKeyboard();
+        Input::processMouseMovement();
+    }
+
+    constexpr auto kMaxUpdateTime = static_cast<double>(Engine::MaxTimeDeltaMs) / 1000.0;
+    constexpr auto kUpdateTime = static_cast<double>(Engine::UpdateRateInMs) / 1000.0;
+    constexpr auto kTimeScale = 1.0;
+
+    void update()
+    {
+        auto timeNow = Clock::now();
+        auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(timeNow - _lastUpdate).count() / 1'000'000.0;
+
+        elapsed *= kTimeScale;
+
+        _accumulator = std::min(_accumulator + elapsed, kMaxUpdateTime);
+        _lastUpdate = timeNow;
+
+        const auto gameSpeedFactor = getGameSpeedFactor();
+        _gameAccumulator = std::min(_gameAccumulator + elapsed * gameSpeedFactor, kMaxUpdateTime);
+
+        // TODO: updateNetwork, we want to receive/send packets as fast as possible.
+
+        const bool uncapped = Config::get().uncapFPS;
+        if (!uncapped && _accumulator < kUpdateTime)
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            return;
+        }
+
+        if (!uncapped)
+        {
+            EntityTweener::reset();
+        }
+
+        const auto numFixedTicks = static_cast<uint32_t>(_accumulator / kUpdateTime);
+        _accumulator -= numFixedTicks * kUpdateTime;
+
+        uint32_t numGameTicks = 0;
+        if (Network::isConnected() && !SceneManager::isNetworkHost())
+        {
+            // Catch up to server (usually after we have just joined the game)
+            _gameAccumulator = 0.0;
+            numGameTicks = std::min<uint32_t>(Network::getServerTick() - ScenarioManager::getScenarioTicks(), 4);
+        }
+        else
+        {
+            numGameTicks = static_cast<uint32_t>(_gameAccumulator / kUpdateTime);
+            _gameAccumulator -= numGameTicks * kUpdateTime;
+        }
+
+        if (numGameTicks == 0)
+        {
+            tickNetwork();
+        }
+
+        for (auto i = 0U; i < numGameTicks; i++)
+        {
+            tickNetwork();
+
+            if (uncapped)
+            {
+                EntityTweener::preTick();
+            }
+
+            tickGame();
+
+            if (uncapped)
+            {
+                EntityTweener::postTick();
+            }
+        }
+
+        for (auto i = 0U; i < numFixedTicks; i++)
+        {
+            tickInterface();
+            tickAudio();
+        }
+
+        if (uncapped)
+        {
+            EntityTweener::restore();
+        }
+
+        updateInput();
+        SceneManager::update();
+
+        if (uncapped)
+        {
+            EntityTweener::tween(static_cast<float>(std::min(_gameAccumulator / kUpdateTime, 1.0)));
+        }
+
+        Ui::render();
+    }
+
+    uint16_t getTimeSinceLastTick()
+    {
+        return _time_since_last_tick;
+    }
+
+    uint16_t getInputTimeDelta()
+    {
+        return _inputTimeDelta;
+    }
+
+    uint32_t getInputTickDelta()
+    {
+        return _inputTickDelta;
+    }
+
+    float getInputFrameTime()
+    {
+        return _inputFrameTime;
+    }
+
+    void simulateGame(const fs::path& savePath, int32_t ticks)
+    {
+        try
+        {
+            initialise();
+            Scenes::BootScene::loadFile(savePath);
+
+            // The load itself is performed as part of the scene transition.
+            SceneManager::applySceneTransition();
+        }
+        catch (const std::exception& e)
+        {
+            Logging::error("Unable to simulate park: {}", e.what());
+        }
+
+        if (SceneManager::getCurrentScene() != SceneManager::SceneId::gameplay)
+        {
+            Logging::error("Unable to simulate park!");
+            return;
+        }
+
+        Logging::info("File loaded. Starting simulation.");
+
+        for (int32_t i = 0; i < ticks; i++)
+        {
+            if (SceneManager::isSceneTransitionPending())
+            {
+                break;
+            }
+
+            Scenes::GameScene::tick();
+        }
+    }
+
+}
