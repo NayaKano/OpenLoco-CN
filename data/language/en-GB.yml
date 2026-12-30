@@ -1924,7 +1924,7 @@ strings:
   # Tutorial 1
   1882: "{SMALLFONT}{COLOUR BLACK}We’re going to build a bus service to transport passengers within a town, so the first step is to choose a town..."
   1883: "{SMALLFONT}{COLOUR BLACK}Move the mouse with the right mouse button held down to scroll the view to take a look at the towns..."
-  1884: "{SMALLFONT}{COLOUR BLACK}Boulders Bay is the largest town, so will produce the most passengers. Zoom in using the mouse scroll wheel or the zoom icon..."
+  1884: "{SMALLFONT}{COLOUR BLACK}Boulder Bay is the largest town and has the most passengers. Use the mouse wheel or the zoom button to zoom in..."
   1885: "{SMALLFONT}{COLOUR BLACK}All road-based construction is done using the road construction window..."
   1886: "{SMALLFONT}{COLOUR BLACK}We don’t need any new roads in the town for our bus service, just bus stop stations..."
   1887: "{SMALLFONT}{COLOUR BLACK}Our bus service will go from one side of town to the other..."

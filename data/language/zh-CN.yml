@@ -428,8 +428,8 @@ strings:
   411: "恭喜!{NEWLINE}你已成功完成挑战目标!"
   412: "失败!{NEWLINE}你的挑战目标已失败!"
   413: "落败!{NEWLINE}{STRINGID}已完成挑战目标!"
-  414: "破产警告!若不提高绩效{NEWLINE}{STRINGID}将会在6个月内关停!"
-  415: "最终警告!若不提高绩效{NEWLINE}{STRINGID}将会在3个月内关停!"
+  414: "破产警告！若业绩没有好转，{NEWLINE}{STRINGID}将在 6 个月后停业！"
+  415: "最后警告！若业绩没有好转，{NEWLINE}{STRINGID}将在 3 个月后停业！"
   416: "破产!{NEWLINE}{STRINGID}已宣布破产并关停!"
   417: "破产!{NEWLINE}{STRINGID}已宣布破产并关停!"
   418: "{STRINGID}已撞毁!"
@@ -604,7 +604,7 @@ strings:
   583: "无法在此处建造..."
   584: "{DATE MY}"
   585: "OpenLoco"
-  586: "请在下列驱动器插入Locomotion CD:-"
+  586: "请将 Locomotion 光盘放入下列光驱："
   587: "{COLOUR WINDOW_2}开销/收入"
   588: "列车运行收入"
   589: "列车运行费用"
@@ -1140,7 +1140,7 @@ strings:
   1110: "{COLOUR BLACK}飞机:"
   1111: "{COLOUR BLACK}船只:"
   1112: "{SMALLFONT}{COLOUR BLACK}公司总部与明细"
-  1113: "{SMALLFONT}{COLOUR BLACK}公司所有者与状态"
+  1113: "{SMALLFONT}{COLOUR BLACK}公司负责人与状态"
   1114: "{SMALLFONT}{COLOUR BLACK}公司财务"
   1115: "{SMALLFONT}{COLOUR BLACK}运抵货物"
   1116: "{SMALLFONT}{COLOUR BLACK}公司配色方案"
@@ -1382,7 +1382,7 @@ strings:
   1352: "{STRINGID} 货运"
   1353: "{STRINGID} 货车"
   1354: "{COLOUR WINDOW_2}总部"
-  1355: "{COLOUR WINDOW_2}所有者"
+  1355: "{COLOUR WINDOW_2}负责人"
   1356: "{COLOUR BLACK}@ {INT16}% 年利率"
   1357: "{COLOUR BLACK}{SMALLFONT}{INT32}"
   1358: "{COLOUR BLACK}{SMALLFONT}{UINT16 RAW}"
@@ -1481,21 +1481,21 @@ strings:
   1451: "另一个公司即将在此处建造"
   1452: "太长!"
   1453: "{SMALLFONT}{COLOUR BLACK}建造或移动总部"
-  1454: "{SMALLFONT}{COLOUR BLACK}修改所有者名称"
+  1454: "{SMALLFONT}{COLOUR BLACK}修改负责人姓名"
   1455: "{COLOUR BLACK}(暂未建成)"
   1456: "命名公司"
   1457: "输入新公司名称:"
   1458: "无法重命名此公司..."
   1459: "设置负责人姓名"
-  1460: "输入负责人姓名:"
-  1461: "无法改变所有者名称..."
+  1460: "输入负责人姓名："
+  1461: "无法修改负责人姓名…"
   1462: "总部"
   1463: "{STRINGID} 总部"
   1464: "{STRINGID} 地方政府不允许移除正在使用的道路"
   1465: "{SMALLFONT}{COLOUR BLACK}选择公司"
   1466: "双人游戏"
   1467: "双人游戏 - 选项"
-  1468: "{COLOUR BLACK}为了建立双人游戏, 一台计算机需要被设为主机, 随后另一台计算机需要连接在主机上.{NEWLINE}{NEWLINE}请选择:"
+  1468: "{COLOUR BLACK}双人游戏需要一台电脑做主机，另一台连接主机。{NEWLINE}{NEWLINE}请选择："
   1469: ""
   1470: "{COLOUR BLACK}设置此计算机为主机..."
   1471: "{COLOUR BLACK}错误: 无法设置此计算机为主机"
@@ -1511,8 +1511,8 @@ strings:
   1481: "{COLOUR WINDOW_2}连接至主机"
   1482: "{COLOUR WINDOW_2}断开连接"
   1483: "输入主机地址"
-  1484: "输入需要连接的主机的IP地址或名称, 或留空以在局域网中搜索:"
-  1485: "{COLOUR RED}警告: 你以连接至另一个版本的Chris Sawyer's Locomotion, 双人游戏性能可能无法保证"
+  1484: "输入主机的 IP 地址或名称，留空则搜索局域网："
+  1485: "{COLOUR RED}双方的 Locomotion 版本不同，联机可能不稳定。"
 
   # Options
   1486: "{SMALLFONT}{COLOUR BLACK}显示选项"
@@ -1583,8 +1583,8 @@ strings:
   1547: "{COLOUR WINDOW_2}音量:"
   1548: "{SMALLFONT}{COLOUR BLACK}设置音乐音量"
   1549: "音乐选项"
-  1550: "选择{STRINGID}所有者的肖像"
-  1551: "{SMALLFONT}{COLOUR BLACK}点击以选择公司所有者的肖像"
+  1550: "为{STRINGID}选择负责人头像"
+  1551: "{SMALLFONT}{COLOUR BLACK}选择负责人头像"
   1552: "已被其它公司选择"
   1553: "无法选择肖像..."
   1554: "机场"
@@ -1593,7 +1593,7 @@ strings:
   1557: "{COLOUR WINDOW_2}绩效指标: {COLOUR BLACK}{INT16_1DP}% {NEWLINE}  “{STRINGID}”"
   1558: "{COLOUR WINDOW_2}绩效指标: {COLOUR BLACK}{INT16_1DP}%{SPRITE 2325}{NEWLINE}  “{STRINGID}”"
   1559: "{COLOUR WINDOW_2}绩效指标: {COLOUR BLACK}{INT16_1DP}%{SPRITE 2324}{NEWLINE}  “{STRINGID}”"
-  1560: "{COLOUR WINDOW_2}所有者: {COLOUR BLACK}{STRINGID}"
+  1560: "{COLOUR WINDOW_2}负责人：{COLOUR BLACK}{STRINGID}"
   1561: "低"
   1562: "中"
   1563: "高"
@@ -1670,7 +1670,7 @@ strings:
   1632: "生成新地形"
   1633: "随机地形选项"
   1634: "是否确定生成新地形, 丢弃当前地形?"
-  1635: "是否确定每次在游戏开始时生成新地形?{NEWLINE}选择此选项表示当前地形将被丢弃"
+  1635: "每次开局都生成新地形吗？{NEWLINE}当前地形将丢失。"
   1636: "{COLOUR WINDOW_2}海平面:"
   1637: "+{INT16} 单位"
   1638: "{COLOUR WINDOW_2}森林数量:"
@@ -1910,66 +1910,66 @@ strings:
   1870: "公司已破产!"
   1871: "允许工业设施在游戏过程中关停"
   1872: "允许工业设施在游戏过程中开张"
-  1873: "共享额外的公司所有者肖像"
-  1874: "{SMALLFONT}{COLOUR BLACK}选择此选项以在连接过程中发送自定义公司所有者肖像文件至另一台计算机"
+  1873: "共享自定义公司和头像"
+  1874: "{SMALLFONT}{COLOUR BLACK}联机时把自定义公司和头像文件发给对方"
   1875: "{COLOUR WINDOW_2}禁止竞争对手使用"
   1876: "{COLOUR WINDOW_2}禁止玩家使用"
-  1877: "{NEWLINE}在此停止: {STRINGID}"
+  1877: "{NEWLINE}停靠：{STRINGID}"
   1878: ", {STRINGID}"
 
-  1879: "教程1: 在城镇内建立公交服务"
-  1880: "教程2: 在两座城镇间建立公交服务"
-  1881: "教程3: 在两座城镇间建立铁路服务"
+  1879: "教程 1 - 市内公交"
+  1880: "教程 2 - 城际公交"
+  1881: "教程 3 - 城际铁路"
 
   # Tutorial 1
-  1882: "{SMALLFONT}{COLOUR BLACK}我们将设立公交服务以在城镇内运输乘客。第一步是选择一座城镇..."
-  1883: "{SMALLFONT}{COLOUR BLACK}按住鼠标右键并移动鼠标以滚动视角查看整个城镇..."
-  1884: "{SMALLFONT}{COLOUR BLACK}Boulders Bay是最大的城镇, 会产生最多的乘客. 使用鼠标滚轮或缩放图标放大..."
-  1885: "{SMALLFONT}{COLOUR BLACK}所有道路相关的建设都在道路建设窗口中完成..."
-  1886: "{SMALLFONT}{COLOUR BLACK}我们在此城镇中不需要为我们的公交服务建设新路, 只需建设公交车站..."
-  1887: "{SMALLFONT}{COLOUR BLACK}我们的公交服务会从城镇一边前往另一边..."
-  1888: "{SMALLFONT}{COLOUR BLACK}蓝色高亮区域为站点的覆盖区域。区域内建筑越多, 使用你的车站的乘客也越多..."
-  1889: "{SMALLFONT}{COLOUR BLACK}确认车站所在位置能够接受乘客, 否则乘客无法下车也不会付钱。检查建设窗口底部的“覆盖区域”文字..."
-  1890: "{SMALLFONT}{COLOUR BLACK}当你对选址满意后, 点击鼠标左键来建造车站..."
-  1891: "{SMALLFONT}{COLOUR BLACK}我们会在城镇另一侧建设第二个车站..."
-  1892: "{SMALLFONT}{COLOUR BLACK}现在我们需要购买一辆公交车..."
-  1893: "{SMALLFONT}{COLOUR BLACK}我们有两种公交车可选。让我们选能运载更过乘客的较新的型号..."
-  1894: "{SMALLFONT}{COLOUR BLACK}移动光标来将公交车置与道路上并点击鼠标左键以实际放置它..."
-  1895: "{SMALLFONT}{COLOUR BLACK}在我们启动公交车之前它需要先知道要去哪里。选择载具窗口中的路线明细标签..."
-  1896: "{SMALLFONT}{COLOUR BLACK}点击屏幕中的车站以设定路线..."
-  1897: "{SMALLFONT}{COLOUR BLACK}现在我们启动公交车..."
-  1898: "{SMALLFONT}{COLOUR BLACK}让我们观看它搭载的第一位乘客..."
+  1882: "{SMALLFONT}{COLOUR BLACK}要开通市内公交，先选一座城镇。"
+  1883: "{SMALLFONT}{COLOUR BLACK}按住鼠标右键拖动地图，看看附近有哪些城镇。"
+  1884: "{SMALLFONT}{COLOUR BLACK}Boulder Bay 最大，乘客也最多。用滚轮或缩放按钮拉近视角。"
+  1885: "{SMALLFONT}{COLOUR BLACK}修路和建公交站都在道路建设窗口里操作。"
+  1886: "{SMALLFONT}{COLOUR BLACK}镇里已有道路，只需建公交站。"
+  1887: "{SMALLFONT}{COLOUR BLACK}这条公交线从镇子的一头通到另一头。"
+  1888: "{SMALLFONT}{COLOUR BLACK}蓝色区域是车站的覆盖范围。范围内的建筑越多，来坐车的乘客就越多。"
+  1889: "{SMALLFONT}{COLOUR BLACK}查看窗口底部的“覆盖范围”。如果车站不接收乘客，乘客就无法下车，你也收不到车费。"
+  1890: "{SMALLFONT}{COLOUR BLACK}选好位置后，单击鼠标左键建站。"
+  1891: "{SMALLFONT}{COLOUR BLACK}在镇子另一头建第二座车站。"
+  1892: "{SMALLFONT}{COLOUR BLACK}该买公交车了。"
+  1893: "{SMALLFONT}{COLOUR BLACK}有两款车可选。新款载客量更大，就选它。"
+  1894: "{SMALLFONT}{COLOUR BLACK}把鼠标移到路上，单击左键放下公交车。"
+  1895: "{SMALLFONT}{COLOUR BLACK}发车前先设好路线。打开载具窗口的“路线明细”页。"
+  1896: "{SMALLFONT}{COLOUR BLACK}在地图上依次点击要停靠的车站。"
+  1897: "{SMALLFONT}{COLOUR BLACK}现在可以发车了。"
+  1898: "{SMALLFONT}{COLOUR BLACK}第一批乘客就要上车了。"
 
   # Tutorial 2
-  1899: "{SMALLFONT}{COLOUR BLACK}我们将会在Boulder Bay和Breakers Bridge设立公交服务来运输乘客。由于没有连接两座城镇的道路, 我们需要先建造一条道路..."
-  1900: "{SMALLFONT}{COLOUR BLACK}选择新路段的方向, 并点击屏幕以开始建设..."
-  1901: "{SMALLFONT}{COLOUR BLACK}点击'建造'图标将会建造同类型的更多路段..."
-  1902: "{SMALLFONT}{COLOUR BLACK}在继续下一步前, 这里有一个快速开始道路建设的方法..."
-  1903: "{SMALLFONT}{COLOUR BLACK}只要在你想要延伸的道路末尾点击鼠标右键..."
-  1904: "{SMALLFONT}{COLOUR BLACK}我们需要在这里左转, 所以选择一个左转弯道..."
-  1905: "{SMALLFONT}{COLOUR BLACK}然后现在重新开始建造直道..."
-  1906: "{SMALLFONT}{COLOUR BLACK}道路建造完成, 现在来建造车站..."
-  1907: "{SMALLFONT}{COLOUR BLACK}最后我们购买一辆公交车并启动它..."
-  1908: "{SMALLFONT}{COLOUR BLACK}这会是一条相当繁忙的线路, 所以我们购买第二辆公交车..."
-  1909: "{SMALLFONT}{COLOUR BLACK}为了快速将公交车1的路线复制到公交车2, 只要点击公交车1的'路线列表结束'文字..."
+  1899: "{SMALLFONT}{COLOUR BLACK}Boulder Bay 和 Breakers Bridge 之间还没有公路。要开通公交，得先修路。"
+  1900: "{SMALLFONT}{COLOUR BLACK}选好路段朝向，点击地图开始修路。"
+  1901: "{SMALLFONT}{COLOUR BLACK}点击“建造”，就能接着铺同样的路段。"
+  1902: "{SMALLFONT}{COLOUR BLACK}续建道路还有个更快的办法。"
+  1903: "{SMALLFONT}{COLOUR BLACK}右击要延伸的道路末端。"
+  1904: "{SMALLFONT}{COLOUR BLACK}这里要左转，选左弯道。"
+  1905: "{SMALLFONT}{COLOUR BLACK}转过弯，再接一段直路。"
+  1906: "{SMALLFONT}{COLOUR BLACK}路修好了，开始建站。"
+  1907: "{SMALLFONT}{COLOUR BLACK}最后买辆公交车，放到路上就可以发车了。"
+  1908: "{SMALLFONT}{COLOUR BLACK}这条线的客流可能很大，再买一辆车。"
+  1909: "{SMALLFONT}{COLOUR BLACK}点公交车 1 的“路线列表结束”，就能把整条路线复制给公交车 2。"
 
   # Tutorial 3
-  1910: "{SMALLFONT}{COLOUR BLACK}让我们开始在最大的两座城市之间设立铁路客运服务..."
-  1911: "{SMALLFONT}{COLOUR BLACK}火车站只能在直道上建造并且需要足够长来容纳列车 - 这是我们将会建造车站的地方..."
-  1912: "{SMALLFONT}{COLOUR BLACK}现在建造车站..."
-  1913: "{SMALLFONT}{COLOUR BLACK}现在购买列车。我们需要机车来牵引列车, 以及车厢来运载乘客..."
-  1914: "{SMALLFONT}{COLOUR BLACK}由于轨道为单线, 无须设置调度指令 - 只须启动列车..."
-  1915: "{SMALLFONT}{COLOUR BLACK}让我们延伸轨道来建造一个交叉口以建造前往第三座城镇的支线。右击轨道打开轨道建设窗口, 此时已准备好建设交叉口..."
-  1916: "{SMALLFONT}{COLOUR BLACK}由于轨道布局不再简单我们需要给列车一条路线..."
-  1917: "{SMALLFONT}{COLOUR BLACK}我们可以增加第二列列车, 但是我们先要设置信号以防止列车碰撞..."
-  1918: "{SMALLFONT}{COLOUR BLACK}信号将轨道分为3个独立的'闭塞区间', 同一时刻只允许一列列车在区间中运行..."
+  1910: "{SMALLFONT}{COLOUR BLACK}先在最大的两座城镇之间开通客运铁路。"
+  1911: "{SMALLFONT}{COLOUR BLACK}火车站只能建在直轨上，站台要能容下整列车。稍后就在这里建站。"
+  1912: "{SMALLFONT}{COLOUR BLACK}现在来建车站。"
+  1913: "{SMALLFONT}{COLOUR BLACK}先买机车，再挂上客车厢。"
+  1914: "{SMALLFONT}{COLOUR BLACK}这里只有一条线，不用设路线，直接发车。"
+  1915: "{SMALLFONT}{COLOUR BLACK}右击轨道打开建设窗口，在这里铺设道岔，接一条通往第三座城镇的支线。"
+  1916: "{SMALLFONT}{COLOUR BLACK}现在有了岔路，得给列车指定路线。"
+  1917: "{SMALLFONT}{COLOUR BLACK}再开一列车之前，先装好信号机，防止两车相撞。"
+  1918: "{SMALLFONT}{COLOUR BLACK}信号机把铁路分成 3 个闭塞区间。每个区间同一时间只能有一列车。"
 
   # Options/Misc
-  1919: "在开始新游戏时使用首选所有者名称"
-  1920: "{SMALLFONT}{COLOUR BLACK}选择此选项以在每次开始新游戏时使用同样的公司所有者名称"
-  1921: "{COLOUR WINDOW_2}首选所有者名称: {COLOUR BLACK}{STRINGID}"
-  1922: "首选所有者名称"
-  1923: "输入首选所有者名称:"
+  1919: "开局时使用此姓名"
+  1920: "{SMALLFONT}{COLOUR BLACK}新游戏自动填入负责人姓名"
+  1921: "{COLOUR WINDOW_2}姓名：{COLOUR BLACK}{STRINGID}"
+  1922: "常用姓名"
+  1923: "输入常用姓名："
 
   1924: "{COLOUR BLACK}{TINYFONT}功率"
   1925: "{COLOUR BLACK}{TINYFONT}刹车"
@@ -2137,7 +2137,7 @@ strings:
   2082: "脚手架"
   2083: "工业设施"
   2084: "区域"
-  2085: "公司所有者"
+  2085: "公司负责人"
   2086: "场景描述"
   2087: "对象列表"
   2088: "缺失对象数据, ID: "
@@ -2195,11 +2195,11 @@ strings:
   2140: "退出 OpenLoco"
   2141: "{COLOUR WINDOW_2}禁用AI公司"
   2142: "{SMALLFONT}{COLOUR BLACK}这阻止AI'思考', 导致它们失效。{NEWLINE}在新游戏中, 这还会阻止建立新AI公司。"
-  2143: "{COLOUR WINDOW_2}自动存档数量:"
-  2144: "{COLOUR WINDOW_2}自动存档频率:"
+  2143: "{COLOUR WINDOW_2}保留数量："
+  2144: "{COLOUR WINDOW_2}存档频率："
   2145: "永不"
   2146: "每月"
-  2147: "每{INT32}月"
+  2147: "每 {INT32} 个月"
   2148: "{COLOUR WINDOW_2}地形生成器:"
   2149: "原版"
   2150: "改进"
@@ -2281,7 +2281,7 @@ strings:
   2226: "建造：选择位置"
   2227: "列车在信号处折返"
   2228: "自动还款"
-  2229: "{SMALLFONT}{COLOUR BLACK}如果你有贷款，每天会自动用当前资金偿还贷款。"
+  2229: "{SMALLFONT}{COLOUR BLACK}每天自动用现有资金偿还贷款"
   2230: "{COLOUR WINDOW_2}年:"
   2231: "{COLOUR WINDOW_2}月:"
   2232: "{COLOUR WINDOW_2}日:"
@@ -2297,16 +2297,16 @@ strings:
   2242: "{NEWLINE}{COLOUR WINDOW_2} 淘汰: {COLOUR BLACK}{UINT16 RAW}"
   2243: "载具已锁定！"
   2244: "显示已锁定载具"
-  2245: "{SMALLFONT}{COLOUR BLACK}启用后，将显示已淘汰和提议中的载具"
+  2245: "{SMALLFONT}{COLOUR BLACK}显示已淘汰和尚未推出的载具"
   2246: "{NEWLINE}{COLOUR WINDOW_2} 提议: {COLOUR BLACK}{UINT16 RAW}"
   2247: "允许建造已锁定载具"
-  2248: "{SMALLFONT}{COLOUR BLACK}启用后，将允许建造已淘汰和提议中的载具"
+  2248: "{SMALLFONT}{COLOUR BLACK}允许建造已淘汰和尚未推出的载具"
   2249: "建造载具窗口"
-  2250: "{SMALLFONT}{COLOUR BLACK}启用后将改变地形类型，而不是高程"
+  2250: "{SMALLFONT}{COLOUR BLACK}只改变地形类型，保留原有高度"
   2251: "反转右键拖拽"
-  2252: "{SMALLFONT}{COLOUR BLACK}启用后，拖动主游戏视图时移动方向将反转"
-  2253: "显示现金弹出提示"
-  2254: "{SMALLFONT}{COLOUR BLACK}切换建设和载具产生的现金提示显示/隐藏"
+  2252: "{SMALLFONT}{COLOUR BLACK}按住右键拖动时，地图向相反方向移动"
+  2253: "显示收支提示"
+  2254: "{SMALLFONT}{COLOUR BLACK}在地图上显示建设费用和载具收支"
   2255: "启动服务器"
   2256: "关闭服务器"
   2257: "断开连接"
@@ -2320,20 +2320,20 @@ strings:
   2265: "{COLOUR WINDOW_2} 文件名: {COLOUR BLACK}{STRINGID}"
   2266: "场景选项"
   2267: "对象选择"
-  2268: "游戏玩法微调"
-  2269: "首选所有者"
-  2270: "自动存档偏好"
+  2268: "游戏规则"
+  2269: "负责人"
+  2270: "自动存档"
   2271: "禁用城镇扩张"
-  2272: "{SMALLFONT}{COLOUR BLACK}启用后，城镇不会随时间翻新或扩张"
+  2272: "{SMALLFONT}{COLOUR BLACK}城镇停止翻新和扩张"
   2273: "完成场景挑战"
   2274: "清除"
   2275: "加载对象时出错"
-  2276: "{COLOUR BLACK}该文件无法加载，因为其中引用的某些对象缺失或损坏。下面列出了这些对象。"
+  2276: "{COLOUR BLACK}下列对象缺失或损坏，无法载入文件。"
   2277: "{COLOUR BLACK}对象 ID"
   2278: "{COLOUR BLACK}类型"
   2279: "{COLOUR BLACK}校验和"
   2280: "为新消息播放音效"
-  2281: "{SMALLFONT}{COLOUR BLACK}启用后，新消息会伴随合适的欢呼音效。"
+  2281: "{SMALLFONT}{COLOUR BLACK}收到新消息时播放欢呼声"
   2282: "{SMALLFONT}{COLOUR BLACK}反转路线顺序表"
   2283: "名称和类型"
   2284: "BH"
@@ -2364,7 +2364,7 @@ strings:
   2309: "{COLOUR BLACK}{STRINGID} {SPRITE}"
   2310: "无货物"
   2311: "禁用载具装载惩罚"
-  2312: "{SMALLFONT}{COLOUR BLACK}启用后，当载具长度超过站台长度时，将禁用装载速度惩罚"
+  2312: "{SMALLFONT}{COLOUR BLACK}载具比站台长时，装载速度也不会降低"
   2313: "半透明建筑"
   2314: "半透明道路"
   2315: "半透明景物"
@@ -2375,17 +2375,17 @@ strings:
   2320: "切换景物半透明"
   2321: "切换轨道半透明"
   2322: "切换树木半透明"
-  2323: "{SMALLFONT}{COLOUR BLACK}启用后可平滑抬高地形的外缘，适合创建山脉。"
-  2324: "载具/轨道行为"
+  2323: "{SMALLFONT}{COLOUR BLACK}抬高地面时平滑边缘，适合造山"
+  2324: "载具与轨道"
   2325: "{SMALLFONT}{COLOUR BLACK}公司选项"
   2326: "选项 - 公司"
-  2327: "首选公司头像"
-  2328: "开始新游戏时使用首选公司头像"
-  2329: "{SMALLFONT}{COLOUR BLACK}启用后，开始新场景时将使用首选公司头像。"
-  2330: "{COLOUR WINDOW_2}首选所有者头像: {COLOUR BLACK}{STRINGID}"
-  2331: "选择首选公司所有者头像"
+  2327: "常用头像"
+  2328: "开局时使用此头像"
+  2329: "{SMALLFONT}{COLOUR BLACK}新场景自动使用选好的负责人头像"
+  2330: "{COLOUR WINDOW_2}头像：{COLOUR BLACK}{STRINGID}"
+  2331: "选择负责人的常用头像"
   2332: "{COLOUR WINDOW_2}禁用站点尺寸限制"
-  2333: "{SMALLFONT}{COLOUR BLACK}启用后，铁路站最大长度不再受 16 格限制。注意站点总占地仍不能超过 80 格。"
+  2333: "{SMALLFONT}{COLOUR BLACK}火车站长度可超过 16 格，总占地仍限 80 格。"
   2334: "地形生成 - 水体"
   2335: "{SMALLFONT}{COLOUR BLACK}水体生成选项"
   2336: "常规"
@@ -2400,7 +2400,7 @@ strings:
   2345: "正在检查场景文件..."
   2346: "{COLOUR BLACK}上月产量"
   2347: "{COLOUR BLACK}上月产量 ▼"
-  2348: "{SMALLFONT}{COLOUR BLACK}按上月产量排序列表"
+  2348: "{SMALLFONT}{COLOUR BLACK}按上月产量排序"
   2349: "显示选项窗口"
   2350: "半透明桥梁"
   2351: "切换桥梁半透明"
@@ -2416,35 +2416,35 @@ strings:
   2361: "选项 - 渲染"
   2362: "{SMALLFONT}{COLOUR BLACK}渲染选项"
   2363: "确认出售组件"
-  2364: "出售此载具组件将移除整列载具上的所有货物。是否继续？"
+  2364: "出售此组件会清空整车货物。继续吗？"
   2365: "出售组件"
   2366: "确认改装组件"
-  2367: "改装此载具组件将移除整列载具上的所有货物。是否继续？"
+  2367: "改装此组件会清空整车货物。继续吗？"
   2368: "改装组件"
   2369: "{SMALLFONT}{COLOUR BLACK}音频选项"
   2370: "选项 - 音频"
   2371: "音效"
   2372: "点唱机"
   2373: "{COLOUR WINDOW_2}音乐音量:"
-  2374: "将 AI 规划的轨道/道路显示为幽灵"
-  2375: "{SMALLFONT}{COLOUR BLACK}这会将 AI 公司规划的路线显示为普通幽灵元素。"
+  2374: "预览 AI 规划的轨道和道路"
+  2375: "{SMALLFONT}{COLOUR BLACK}用施工预览的样式显示 AI 公司规划的线路"
   2376: "{MOVE_X 15}{COLOUR BLACK}标题"
   2377: "{MOVE_X 15}{COLOUR BLACK}标题 ▲"
   2378: "{MOVE_X 15}{COLOUR BLACK}标题 ▼"
   2379: "{COLOUR BLACK}年份"
   2380: "{COLOUR BLACK}年份 ▲"
   2381: "{COLOUR BLACK}年份 ▼"
-  2382: "{SMALLFONT}{COLOUR BLACK}按曲目标题排序列表"
-  2383: "{SMALLFONT}{COLOUR BLACK}按“当前时代”模式下每首曲目的播放年份排序列表"
+  2382: "{SMALLFONT}{COLOUR BLACK}按曲名排序"
+  2383: "{SMALLFONT}{COLOUR BLACK}按曲目在“当前时代”模式下的播放年份排序"
   2384: "{UINT16}-{UINT16}"
   2385: "{UINT16}-"
   2386: "-{UINT16}"
   2387: "-"
-  2388: "已选择 {UINT16} 首音乐曲目"
-  2389: "已选择 {UINT16} 首音乐曲目"
+  2388: "已选 {UINT16} 首曲目"
+  2389: "已选 {UINT16} 首曲目"
   2390: "用户界面"
   2391: "窗口边框样式:"
-  2392: "{SMALLFONT}{COLOUR BLACK}这是用于装饰窗口的样式。"
+  2392: "{SMALLFONT}{COLOUR BLACK}选择窗口边框的外观"
   2393: "渐变（默认）"
   2394: "纯色"
   2395: "半透明"
@@ -2454,8 +2454,8 @@ strings:
   2399: "不受限制"
   2400: "确认移动组件"
   2401: "移动组件"
-  2402: "移动此载具组件将移除整列载具上的所有货物。是否继续？"
-  2403: "移动此载具组件将移除两列载具上的所有货物。是否继续？"
+  2402: "移动此组件会清空整车货物。继续吗？"
+  2403: "移动此组件会清空两辆车上的货物。继续吗？"
   2404: "主音量:"
   2405: "{SMALLFONT}{COLOUR BLACK}调整主音量"
   2406: "音效:"
@@ -2488,12 +2488,12 @@ strings:
   2433: "停产年份"
   2434: "载具货物"
   2435: "改装或提起载具时保留货物"
-  2436: "{SMALLFONT}{COLOUR BLACK}加挂、移动车厢或提起载具时，保留整列载具上的货物"
+  2436: "{SMALLFONT}{COLOUR BLACK}加挂、移动车厢或提起载具时，保留整车货物"
   2437: "排序方式"
-  2438: "常用公司"
-  2439: "开始新游戏时使用常用公司名"
-  2440: "{SMALLFONT}{COLOUR BLACK}每次开始新游戏时自动使用同一个公司名"
-  2441: "{COLOUR WINDOW_2}常用公司名：{COLOUR BLACK}{STRINGID}"
+  2438: "公司"
+  2439: "开局时使用此公司名"
+  2440: "{SMALLFONT}{COLOUR BLACK}每次开局都用同一个公司名"
+  2441: "{COLOUR WINDOW_2}公司名：{COLOUR BLACK}{STRINGID}"
   2442: "常用公司名"
   2443: "输入常用公司名："
   2444: "无法更改公司名…"
@@ -2515,7 +2515,7 @@ strings:
   2460: "鼠标悬停时展开工具栏菜单"
 
   2462: "连续放置"
-  2463: "{SMALLFONT}{COLOUR BLACK}每隔指定数量的轨道段放置一个信号机"
+  2463: "{SMALLFONT}{COLOUR BLACK}按设定的间隔沿轨道放置信号机"
   2464: "间隔段数："
   2465: "信号区间"
   2466: "有货物指令"
@@ -2546,8 +2546,7 @@ strings:
   3019: "向下平移地图"
   3020: "向右平移地图"
 
-# Object header name -> translated string slots in original table order.
-# Unspecified slots fall back to the installed object. Keep identifiers quoted.
+# Quote object IDs and keep the original string order. Missing entries use the object text.
 objects:
   # InterfaceSkin
   "INTERDEF": ["默认界面"]
@@ -3294,41 +3293,41 @@ objects:
   "STEX004": ["北美东部 1900", "在20世纪初的美国建立客运服务"]
   "STEX005": ["北美东部 1950", "在20世纪50年代的美国建立运输网络"]
   "STEX006": ["北美东部 1965", "在20世纪60至70年代的美国建立一家成功的运输公司"]
-  "STEX007": ["北美东部百年挑战", "在北美洲（东部）建立运输帝国"]
+  "STEX007": ["北美东部百年挑战", "在北美东部建立运输帝国"]
   "STEX008": ["北美中部 1920", "在20世纪20年代的美国建立客运服务"]
   "STEX009": ["北美中部 1945", "在20世纪40年代后期的美国建设运输网络"]
   "STEX010": ["北美中部 1970", "在20世纪70年代的美国建立一家成功的运输公司"]
-  "STEX011": ["北美中部百年挑战", "在北美洲（中部）建立运输帝国"]
+  "STEX011": ["北美中部百年挑战", "在北美中部建立运输帝国"]
   "STEX012": ["北美西部 1910", "在20世纪10年代的美国建设一套盈利的运输网络"]
   "STEX013": ["北美西部 1955", "在20世纪50年代的美国建立运输网络"]
   "STEX014": ["北美西部 1980", "在20世纪80年代的美国建立一家成功的运输公司"]
-  "STEX015": ["北美西部百年挑战", "在北美洲（西部）建立运输帝国"]
+  "STEX015": ["北美西部百年挑战", "在北美西部建立运输帝国"]
   "STEX016": ["瑞士阿尔卑斯 1905", "在20世纪初的瑞士创办运输公司"]
   "STEX017": ["瑞士阿尔卑斯 1930", "在20世纪30年代的瑞士开展客运服务"]
   "STEX018": ["瑞士阿尔卑斯 1960", "在20世纪60年代的瑞士建立一家成功的运输公司"]
   "STEX019": ["瑞士百年挑战", "在瑞士阿尔卑斯建立运输帝国"]
-  "STEX020": ["争分夺秒送报刊", "将木材运往造纸厂，再将纸张运往印刷厂，以满足居民对书籍与杂志的需求"]
-  "STEX021": ["基克拉泽斯群岛", "在这片希腊群岛之间运输农场和葡萄园出产的牲畜与葡萄"]
-  "STEX022": ["十二岛日记", "在这些相距遥远的岛屿之间运输货物"]
-  "STEX023": ["群山困局", "在被山脉分隔的地区建立一家成功的运输公司"]
-  "STEX024": ["瓶颈山口", "克服两道山脉之间狭窄山口带来的运输挑战"]
-  "STEX025": ["沙漠狂想", "在这片沙漠地区创办一家运输公司"]
-  "STEX026": ["牧场与葡萄园", "在这片富饶的农业地区运输牲畜与葡萄并实现盈利"]
-  "STEX027": ["运输争霸", "在这个繁忙的世界中争夺运输主导地位"]
-  "STEX028": ["圣托里尼", "维持这座“O”形岛屿上的客运流动"]
-  "STEX029": ["紫杉岛", "在巨大的 紫杉岛 上建立运输公司"]
-  "STEX030": ["失落的世界", "在热带丘陵之间及其上方运输乘客和货物"]
-  "STEX031": ["石油绿洲", "在这片沙漠地区建设石油运输网络"]
-  "STEX032": ["笑脸岛", "在这座充满趣味的岛屿上建立运输帝国"]
-  "STEX033": ["步步跨海", "连接各座岛屿，把货物从一侧海岸运到另一侧海岸"]
+  "STEX020": ["争分夺秒送报刊", "把木材运到造纸厂，再把纸送到印刷厂，满足居民的书刊需求"]
+  "STEX021": ["基克拉泽斯群岛", "从希腊群岛的农场和葡萄园运出牲畜和葡萄"]
+  "STEX022": ["十二岛日记", "在相隔遥远的岛屿之间运送货物"]
+  "STEX023": ["群山困局", "在群山分隔的地区经营一家运输公司"]
+  "STEX024": ["瓶颈山口", "让运输线路穿过两山之间的狭窄隘口"]
+  "STEX025": ["沙漠狂想", "在沙漠里创办运输公司"]
+  "STEX026": ["牧场与葡萄园", "在农业区靠运送牲畜和葡萄获利"]
+  "STEX027": ["运输争霸", "在繁忙的运输市场上争夺头名"]
+  "STEX028": ["圣托里尼", "让乘客在环形岛上顺畅往来"]
+  "STEX029": ["紫杉岛", "在广阔的紫杉岛上创办运输公司"]
+  "STEX030": ["失落的世界", "绕过或翻越热带丘陵，运送乘客和货物"]
+  "STEX031": ["石油绿洲", "在沙漠里建起石油运输网"]
+  "STEX032": ["笑脸岛", "在笑脸岛上建立运输帝国"]
+  "STEX033": ["步步跨海", "连起各岛，把货物从一侧海岸运到另一侧"]
   "STEX034": ["基石群岛", "经营基石群岛的岛际客货运输"]
   "STEX035": ["沉寂火山", "在这座死火山岛上建立运输帝国"]
-  "STEX036": ["弗林特洛克的补给", "保障大城市弗林特洛克的乘客与货物运输需求"]
-  "STEX037": ["沙漠起家", "在这片沙漠地区赚到第一笔利润"]
-  "STEX038": ["巨石岛", "在这座小岛上建立运输服务"]
-  "STEX039": ["雪域高地", "在这片山地地形中运输游客，并维持工业区的物资供应"]
-  "STEX040": ["峭壁攀登", "连接峭壁两侧的工业区，通过货运实现盈利"]
-  "STEX041": ["坑洼险途", "在这片坑洼遍布的地形上维持客货运输运转"]
-  "STEX042": ["铁路对公路", "建设成功的铁路运输网络，并击败竞争中的公路运输公司"]
-  "STEX043": ["恐飞症", "只经营陆运和海运，你能赢过来势汹汹的航空公司吗？"]
+  "STEX036": ["弗林特洛克的补给", "持续向弗林特洛克市运送乘客和货物"]
+  "STEX037": ["沙漠起家", "在沙漠里赚到第一笔利润"]
+  "STEX038": ["巨石岛", "在这座小岛上经营运输业务"]
+  "STEX039": ["雪域高地", "在山区接送游客，给工厂运送物资"]
+  "STEX040": ["峭壁攀登", "翻越峭壁，靠两侧工业区之间的货运获利"]
+  "STEX041": ["坑洼险途", "穿过坑洼地带，保持客货运输畅通"]
+  "STEX042": ["铁路对公路", "建起铁路网，击败公路运输公司"]
+  "STEX043": ["恐飞症", "只靠陆运和海运，你能赢过来势汹汹的航空公司吗？"]
   "STEX044": ["天气世界", "在天气世界的城镇之间开通客运线路"]
