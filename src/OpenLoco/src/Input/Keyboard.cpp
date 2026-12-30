@@ -206,7 +206,7 @@ namespace OpenLoco::Input
     // 0x00406FBA
     void handleKeyInput(uint32_t keycode, uint16_t modifiers)
     {
-        // The key and the release of its modifiers can arrive in the same frame.
+        // Modifiers may be released before the queue is read.
         KeyModifier pressed = KeyModifier::none;
         if (modifiers & SDL_KMOD_SHIFT)
             pressed |= KeyModifier::shift;
@@ -240,8 +240,7 @@ namespace OpenLoco::Input
             return;
         }
 
-        // An IME may commit several characters without a matching key-down.
-        // Never overwrite the previous key, which may already have been read.
+        // An IME can commit several characters without a key event.
         auto ptr = reinterpret_cast<const uint8_t*>(text);
         while (const auto codepoint = Localisation::readCodePoint(&ptr))
         {
@@ -276,8 +275,7 @@ namespace OpenLoco::Input
         const auto& binding = Shortcuts::getBinding(sc);
         if (binding.keyCode == keyCode && binding.modifiers == (modifiers & ~KeyModifier::cheat))
         {
-            // A short tap may already have been released by the next keyboard poll.
-            // Continuous scrolling uses the polled state and ignores auto-repeat.
+            // keyScroll handles held keys. Queue only taps missed between polls.
             const auto scan = SDL_GetScancodeFromKey(keyCode, nullptr);
             if (scan != SDL_SCANCODE_UNKNOWN && !_keyboardState[scan])
             {
@@ -371,7 +369,7 @@ namespace OpenLoco::Input
                 continue;
             }
 
-            // Outside text fields SDL no longer sends an accompanying text event.
+            // SDL sends no text events outside text fields.
             if (hasKeyModifier(KeyModifier::cheat) && !Input::hasFlag(Flags::widgetFocused))
             {
                 if (nextKey->keyCode >= SDLK_A && nextKey->keyCode <= SDLK_Z)

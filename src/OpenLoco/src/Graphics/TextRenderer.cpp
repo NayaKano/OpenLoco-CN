@@ -1368,8 +1368,7 @@ namespace OpenLoco::Gfx
             return 1;
         }
 
-        // One pass for regular text and news. Never insert a line break inside
-        // a control sequence or move the trailing NUL past the supplied span.
+        // Break only between tokens and reserve a NUL for each line.
         static std::pair<uint16_t, uint16_t> wrapString(Font font, std::span<char> buffer, uint16_t stringWidth)
         {
             if (buffer.empty())

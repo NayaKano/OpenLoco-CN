@@ -236,8 +236,7 @@ namespace OpenLoco::Localisation
         return str;
     }
 
-    // Keep object translations in the same owner arena as regular language
-    // strings. The original object StringIds and save references stay intact.
+    // _stringsOwner owns the text. Saves keep the original object string IDs.
     static std::unordered_map<std::string, std::vector<const char*>> _objectStrings;
 
     const char* getObjectString(std::string_view name, uint8_t index)

@@ -11,8 +11,7 @@ namespace OpenLoco::Localisation
     uint8_t convertUnicodeToLoco(utf32_t unicode);
     std::string convertUnicodeToLoco(const std::string& unicode_string);
 
-    // Native characters keep their original one-byte Locomotion encoding.
-    // Out-of-repertoire BMP characters use one two-argument control sequence.
+    // Native characters use one byte. Other BMP characters use a three-byte escape.
     size_t encodeCharacter(char* output, utf32_t codepoint);
     size_t characterLength(std::string_view text);
     std::string toUtf8(std::string_view text);

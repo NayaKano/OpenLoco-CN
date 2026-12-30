@@ -1,10 +1,8 @@
 # Third-party notices
 
-OpenLoco-CN is an unofficial fork of [OpenLoco](https://github.com/OpenLoco/OpenLoco), released under the [MIT license](../LICENSE). See the [OpenLoco contributors](https://github.com/NayaKano/OpenLoco-CN/blob/main/CONTRIBUTORS.md). Chris Sawyer’s Locomotion and its assets belong to their respective owners.
+OpenLoco-CN retains the [MIT license](../LICENSE) and [credits](https://github.com/NayaKano/OpenLoco-CN/blob/main/CONTRIBUTORS.md) of [OpenLoco](https://github.com/OpenLoco/OpenLoco). Chris Sawyer’s Locomotion and its assets belong to their respective owners.
 
-The Windows ZIP includes the following notices in `licenses/`.
-
-| Component | Version | Notice in the Windows ZIP |
+| Component | Version | File in `licenses/` |
 | --- | --- | --- |
 | [OpenGraphics](https://github.com/OpenLoco/OpenGraphics/releases/tag/v0.1.13) | 0.1.13 | OpenGraphics.txt (MIT) |
 | [sfl](https://github.com/slavenf/sfl-library) | 2.2.1 | sfl.txt |

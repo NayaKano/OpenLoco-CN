@@ -276,7 +276,6 @@ namespace OpenLoco::Localisation
             : 1;
     }
 
-    // A scenario title is game text, never a filesystem path.
     std::string toFileStem(std::string_view text)
     {
         auto result = toUtf8(text);

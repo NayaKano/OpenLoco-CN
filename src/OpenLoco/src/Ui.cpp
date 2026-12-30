@@ -236,7 +236,7 @@ namespace OpenLoco::Ui
             throw Exception::RuntimeError("Unable to initialise SDL2 video subsystem.");
         }
 
-        // Choose a readable first-run scale while retaining at least 800x600 logical pixels.
+        // Scale up only if 800x600 logical pixels still fit.
         if (!cfg.windowResolution.isPositive())
         {
             auto& config = Config::get();

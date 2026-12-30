@@ -726,7 +726,7 @@ namespace OpenLoco::Input::Shortcuts
         Windows::Debug::open();
     }
 
-    // Scrolling is continuous and handled by keyScroll, not by key repeat.
+    // keyScroll polls these bindings each frame.
     static void scrollMap() {}
 
     void initialize()

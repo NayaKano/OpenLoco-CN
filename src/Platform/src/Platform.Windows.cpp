@@ -49,7 +49,6 @@ namespace OpenLoco::Platform
 
     fs::path getUserDirectory()
     {
-        // A separate profile keeps saves and settings from other builds intact.
         wchar_t profile[32768]{};
         const auto size = GetEnvironmentVariableW(L"OPENLOCO_CN_USER_DIR", profile, 32768);
         if (size > 0 && size < 32768 && fs::path(profile).is_absolute())

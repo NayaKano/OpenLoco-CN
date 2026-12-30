@@ -1,4 +1,4 @@
-"""Compare game strings and object format contracts. Requires Python 3 and PyYAML."""
+"""Check Chinese translations and placeholders against the game format."""
 from collections import Counter
 from pathlib import Path
 import re
@@ -50,7 +50,7 @@ def main():
     for key in en.keys() & zh.keys():
         check(key, zh[key], tokens(en[key]), bool(en[key].strip()))
 
-    # Object slots are consumed by the original format argument stack.
+    # Expected placeholders in each object string, in slot order.
     contracts = {
         1: [[]],
         2: [[], []],

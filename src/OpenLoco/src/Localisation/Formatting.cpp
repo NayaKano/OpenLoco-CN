@@ -338,7 +338,7 @@ namespace OpenLoco::StringManager
             return dest;
         }
 
-        // The terminator needs its own byte. Do not split the final control sequence.
+        // locoStrlenS ends on a token boundary. Leave one byte for NUL.
         auto size = locoStrlenS(src, std::min(destSize - 1, srcSize));
 
         std::copy(src, src + size, dest);

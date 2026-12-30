@@ -57,7 +57,7 @@ namespace OpenLoco::ObjectManager
 
     static uint32_t currentIndexVersion()
     {
-        // Object names are cached in plugin.dat and must follow locale switches.
+        // plugin.dat caches translated object names.
         return Config::get().language == "zh-CN" ? 0x434E0006U : 6U;
     }
     static constexpr uint32_t kMaxStringLength = 1024;

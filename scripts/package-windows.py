@@ -26,7 +26,7 @@ def digest(blob):
 
 
 def clean_pe(path, build_root):
-    """Remove the build directory from diagnostic strings in unsigned, read-only PE data."""
+    """Strip build paths from the read-only data in an unsigned PE file."""
     data = path.read_bytes()
     pe = struct.unpack_from("<I", data, 0x3c)[0]
     require(data[pe:pe + 6] == b"PE\0\0\x64\x86", "expected x64 PE")
@@ -44,7 +44,7 @@ def clean_pe(path, build_root):
         flags = struct.unpack_from("<I", data, off + 36)[0]
         require(not flags & 0x20000000, "unexpected executable section")
         section = data[base:base + size]
-        # A CodeView record includes the absolute PDB path by default.
+        # Keep only the PDB filename in CodeView records.
         for match in re.finditer(rb"RSDS.{20}([A-Za-z]:[\\/][^\x00]+\.pdb)\0", section, re.S | re.I):
             full = match[1]
             name = re.split(rb"[\\/]", full)[-1]
@@ -52,7 +52,7 @@ def clean_pe(path, build_root):
         for prefix in {str(build_root), build_root.as_posix()}:
             for enc in ("utf-8", "utf-16le"):
                 old = prefix.encode(enc)
-                # Keep all offsets and string lengths intact, including __FILE__ suffixes.
+                # Preserve offsets and the rest of each __FILE__ path.
                 public = b"OpenLoco-CN\\build\\release-windows"
                 width = len(old) // (2 if enc == "utf-16le" else 1)
                 new = public[:width].ljust(width, b"_").decode("ascii").encode(enc)
