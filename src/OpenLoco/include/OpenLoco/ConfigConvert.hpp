@@ -58,7 +58,11 @@ namespace YAML
         {
             Node node;
             node["flags"] = rhs.flags;
-            node["name"] = std::string(rhs.name, 8);
+            // The empty object uses eight 0xff bytes, which are not valid YAML text.
+            if (!rhs.isEmpty())
+            {
+                node["name"] = std::string(rhs.name, sizeof(rhs.name));
+            }
             node["checksum"] = rhs.checksum;
             return node;
         }
@@ -70,8 +74,17 @@ namespace YAML
                 rhs.flags = node["flags"].as<uint32_t>(OpenLoco::kEmptyObjectHeader.flags);
                 rhs.checksum = node["checksum"].as<uint32_t>(OpenLoco::kEmptyObjectHeader.checksum);
 
-                auto name = node["name"].as<std::string>(OpenLoco::kEmptyObjectHeader.name);
-                memcpy(rhs.name, name.c_str(), 8);
+                if (rhs.isEmpty())
+                {
+                    rhs = OpenLoco::kEmptyObjectHeader;
+                    return true;
+                }
+                const auto name = node["name"].as<std::string>("");
+                if (name.size() != sizeof(rhs.name))
+                {
+                    return false;
+                }
+                memcpy(rhs.name, name.data(), sizeof(rhs.name));
                 return true;
             }
             return false;
