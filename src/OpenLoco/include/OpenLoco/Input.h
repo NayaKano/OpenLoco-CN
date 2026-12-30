@@ -96,9 +96,8 @@ namespace OpenLoco::Input
     void updateCursorPosition();
 
     void enqueueText(const char* text);
-    void enqueueKey(uint32_t key);
     void readKeyboardState();
-    void handleKeyInput(uint32_t keycode);
+    void handleKeyInput(uint32_t keycode, uint16_t modifiers);
     bool hasKeyModifier(KeyModifier modifier);
     KeyModifier getKeyModifier();
 
