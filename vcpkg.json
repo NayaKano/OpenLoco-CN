@@ -1,6 +1,6 @@
 {
   "name": "openloco",
-  "version-string": "22.02",
+  "version-string": "26.12.1",
   "dependencies": [
     "benchmark",
     {

@@ -72,7 +72,7 @@ target_compile_options(OpenLocoCommonInterface INTERFACE
 set(COMMON_LINK_OPTIONS_MSVC
     $<$<CONFIG:Release>:/DEBUG>             # Generate debug symbols even in release
     $<$<CONFIG:Debug>:/INCREMENTAL>         # Incremental linking required for hot reload
-    /PDBALTPATH:%_PDB%
+    /PDBALTPATH:$<TARGET_PROPERTY:NAME>.pdb
     /SAFESEH:NO                             # No safeseh linking required for hot reload and also crashes loading when enabled
     $<$<CONFIG:Release>:/OPT:ICF>           # COMDAT folding
     $<$<CONFIG:Release>:/OPT:REF>           # Eliminate unreferenced code/data
