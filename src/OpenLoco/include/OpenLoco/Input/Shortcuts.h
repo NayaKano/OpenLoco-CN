@@ -67,6 +67,10 @@ namespace OpenLoco::Input
         gameSpeedFastForward,
         gameSpeedExtraFastForward,
         openDebugWindow,
+        scrollMapLeft,
+        scrollMapUp,
+        scrollMapDown,
+        scrollMapRight,
     };
 
     constexpr uint32_t kInvalidKeyCode = 0xFFFFFFFF;
